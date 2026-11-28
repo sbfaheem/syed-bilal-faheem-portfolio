@@ -1,0 +1,48 @@
+{
+  "home.html": [
+    "metrics",
+    "services",
+    "ai",
+    "identity",
+    "architecture",
+    "network",
+    "projects",
+    "services",
+    "journey",
+    "network",
+    "credentials",
+    "awards",
+    "media",
+    "philosophy",
+    "questions",
+    "contact",
+    "footer"
+  ],
+  "portfolio-page.html": [
+    "portfolio",
+    "media",
+    "analytics",
+    "enterprise",
+    "product",
+    "contact",
+    "footer"
+  ],
+  "services-page.html": [
+    "services",
+    "architecture",
+    "approach",
+    "contact",
+    "footer"
+  ],
+  "awards-page.html": [
+    "awards",
+    "journey",
+    "contact",
+    "footer"
+  ],
+  "contact-page.html": [
+    "contact",
+    "approach",
+    "footer"
+  ]
+}

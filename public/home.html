@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="v7-ambient-canvas" class="v7-ambient-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="ambient ambient-orange" aria-hidden="true"></div>
@@ -47,8 +46,8 @@
   </header>
 
   <main id="main">
-    <section class="hero cinematic-hero section-shell" aria-labelledby="hero-title">
-      <div class="v7-hero-3d-scene" aria-hidden="true"><canvas id="v7-hero-canvas"></canvas><div class="v7-reflective-ground"></div></div>
+    <section class="hero cinematic-hero section-shell v6-immersive-hero" aria-labelledby="hero-title">
+      <div class="v6-scene" aria-hidden="true"><canvas data-immersive-hero></canvas></div>
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="eyebrow reveal" data-cms="home.heroEyebrow">CERTIFIED SITECORE 10 .NET DEVELOPER · KARACHI, PAKISTAN</p>
@@ -62,8 +61,9 @@
             <span>Video & Media</span>
           </div>
 
+          <p class="v3-hero-focus">AI automation <span>·</span> Custom SaaS <span>·</span> Enterprise engineering</p>
           <div class="hero-actions reveal">
-            <a class="button button-primary cinematic-cta" href="#projects">View My Work <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary cinematic-cta" href="#solutions">Explore Solutions <span aria-hidden="true">↗</span></a>
             <a class="button button-ghost" href="/contact">Let’s Work Together</a>
             <a class="next-demo-link" href="#ai-experience"><span aria-hidden="true">▷</span> Try the AI receptionist demo</a>
           </div>
@@ -76,24 +76,17 @@
           </div>
         </div>
 
-        <div class="hero-portrait-wrap reveal">
-          <div class="next-hero-grid" aria-hidden="true"></div>
-          <div class="portrait-orbit orbit-a" aria-hidden="true"></div>
-          <div class="portrait-orbit orbit-b" aria-hidden="true"></div>
-          <figure class="portrait-card">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <img src="assets/resumeimg-000.jpg" data-image-key="profile" alt="Professional portrait of Syed Bilal Faheem" />
-            <figcaption>
-              <span class="status-dot" aria-hidden="true"></span>
-              <div>
-                <strong>Syed Bilal Faheem</strong>
-                <small>Technology Consultant · Software Engineer</small>
-              </div>
-            </figcaption>
+        <div class="v4-hero-visual reveal" aria-label="Original spatial hero and professional profile">
+          <div class="v4-energy" aria-hidden="true">
+            <img class="v4-orb-poster v5-hero-poster" src="/assets/visuals/hero-energy-poster.webp" alt="" width="720" height="720" fetchpriority="high" />
+            <video class="v5-hero-video" data-hero-video data-webm="/assets/visuals/hero-energy.webm" data-mp4="/assets/visuals/hero-energy.mp4" width="720" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          </div>
+          <figure class="v4-profile" data-depth-stage>
+            <img src="assets/resumeimg-000.jpg" data-image-key="profile" alt="Professional portrait of Syed Bilal Faheem" width="56" height="56" />
+            <figcaption><strong>Syed Bilal Faheem</strong><small>Technology Consultant · Software Engineer</small></figcaption>
+            <span class="v4-profile-dot" aria-hidden="true"></span>
           </figure>
-          <div class="floating-tech tech-a"><span>Sitecore</span><small>Enterprise CMS</small></div>
-          <div class="floating-tech tech-b"><span>Power BI</span><small>Business Intelligence</small></div>
-          <div class="floating-tech tech-c"><span>Next.js + AI</span><small>Intelligent Web Apps</small></div>
+          <div class="v4-hero-caption" aria-hidden="true"><span>01 / SPATIAL EXPERIENCE</span><span>DESIGN × ENGINEERING</span></div>
         </div>
       </div>
 
@@ -103,6 +96,7 @@
     </section>
 
     <section class="stats section-shell" id="stats" aria-label="Portfolio statistics">
+      <div class="v7-chapter" data-v7-scene="metrics" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 02</span><strong>Impact in numbers</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/metrics.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="stats-grid reveal">
         <article class="stat-card">
           <strong class="counter" data-target="6" data-suffix="+">6+</strong>
@@ -123,7 +117,60 @@
       </div>
     </section>
 
+    <section class="section-shell v3-explorer" id="solutions" aria-labelledby="solution-title">
+      <div class="v7-chapter" data-v7-scene="services" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 03</span><strong>Solution pathways</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/services.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
+      <div class="section-index reveal"><span>START</span> Find your solution</div>
+      <div class="section-heading reveal"><p class="kicker">Interactive solution explorer</p><h2 id="solution-title">What would you like to <span class="headline-blue">improve?</span></h2><p>Choose a business goal to explore a practical next step.</p></div>
+      <div class="v3-explorer-grid">
+        <div class="v3-goals" role="group" aria-label="Choose your business goal">
+          <button type="button" data-goal="ai" aria-pressed="true"><small>01 / AI</small><strong>Capture more enquiries</strong><span>Appointment workflows &amp; AI agents</span></button>
+          <button type="button" data-goal="software" aria-pressed="false"><small>02 / SAAS</small><strong>Build a digital product</strong><span>Custom applications &amp; CMS</span></button>
+          <button type="button" data-goal="data" aria-pressed="false"><small>03 / DATA</small><strong>Understand my numbers</strong><span>Dashboards &amp; business intelligence</span></button>
+          <button type="button" data-goal="video" aria-pressed="false"><small>04 / MEDIA</small><strong>Tell a better story</strong><span>Editing &amp; creative production</span></button>
+        </div>
+        <div class="v3-stage" data-goal-scene>
+          <div class="v3-scene" aria-hidden="true"><canvas data-orbit-canvas></canvas><span class="v3-scene-core">AI</span><span class="v3-scene-caption">INTERACTIVE 3D / SOLUTION SYSTEM</span></div>
+          <div class="v3-result" aria-live="polite"><p class="kicker">Recommended starting point</p><h3 data-goal-title>AI appointment receptionist</h3><p data-goal-copy>Explore how an automated assistant can guide customer enquiries towards a booking.</p><div class="v3-result-actions"><a class="button button-primary" data-goal-explore href="#ai-experience">Try the demo ↗</a><a class="button button-ghost" data-goal-contact href="/contact?category=ai#project-form">Discuss this project</a></div></div>
+        </div>
+      </div>
+      <noscript><p><a href="/services">Browse all services</a> or <a href="/contact">contact me</a> to discuss your project.</p></noscript>
+    </section>
+
+    <section class="section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
+      <div class="v7-chapter" data-v7-scene="ai" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 04</span><strong>Intelligent conversations</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/ai.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
+      <div class="section-index reveal"><span>LAB</span> Interactive Experience</div>
+      <div class="next-lab">
+        <div class="next-lab-copy reveal">
+          <p class="kicker">AI · SAAS · CUSTOM WORKFLOWS</p>
+          <h2 id="next-demo-title">Never let an enquiry <span class="headline-blue">go unanswered.</span></h2>
+          <p>Explore how an AI-powered receptionist could qualify enquiries and guide customers towards an appointment, even outside office hours.</p>
+          <div class="next-workflow" aria-label="Appointment workflow">
+            <div data-flow="0"><span>01</span> Enquiry received</div>
+            <div data-flow="1"><span>02</span> Intent understood</div>
+            <div data-flow="2"><span>03</span> Time selected</div>
+            <div data-flow="3"><span>04</span> Demo confirmation</div>
+          </div>
+          <a class="button button-primary" href="/contact?category=ai#project-form">Discuss your automation <span aria-hidden="true">↗</span></a>
+          <p class="next-disclaimer">A local, scripted demonstration. No real AI call, calendar integration, personal information collection or appointment is involved.</p>
+        </div>
+        <div class="next-console reveal" data-receptionist-demo>
+          <div class="next-console-head"><div class="next-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 20h4l4-10 5 20 5-17 5 12 4-5h3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>AI Appointment Receptionist</strong><small><i aria-hidden="true"></i> Interactive simulation</small></div><span class="next-console-tag">DEMO</span></div>
+          <div class="next-industry" role="group" aria-label="Choose an industry">
+            <button type="button" data-industry="healthcare" aria-pressed="true">Hospital</button>
+            <button type="button" data-industry="dental" aria-pressed="false">Dental</button>
+            <button type="button" data-industry="aesthetic" aria-pressed="false">Aesthetics</button>
+            <button type="button" data-industry="roofing" aria-pressed="false">Roofing</button>
+          </div>
+          <div class="next-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Simulated receptionist conversation"><p class="next-msg next-msg-agent">Hello! I’m your demo receptionist. Choose an industry to explore a sample booking.</p></div>
+          <div class="next-choices" role="group" aria-label="Conversation options"></div>
+          <div class="next-console-foot"><span data-demo-state>Ready to explore</span><button type="button" data-demo-reset>Restart demo ↻</button></div>
+          <noscript><p>Enable JavaScript to interact with this demonstration.</p></noscript>
+        </div>
+      </div>
+    </section>
+
     <section class="section-shell about" id="about" aria-labelledby="about-title">
+      <div class="v7-chapter" data-v7-scene="identity" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 05</span><strong>Professional identity</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/identity.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>01</span> About Me</div>
       <div class="about-grid">
         <div class="about-heading reveal">
@@ -156,6 +203,7 @@
     </section>
 
     <section class="section-shell" id="expertise" aria-labelledby="expertise-title">
+      <div class="v7-chapter" data-v7-scene="architecture" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 06</span><strong>Engineering disciplines</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/architecture.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>02</span> Core Expertise</div>
       <div class="section-heading reveal">
         <p class="kicker">What I Do</p>
@@ -188,32 +236,10 @@
           <p>Story-led video editing, post-production and digital content shaped for clarity, attention and impact.</p>
         </article>
       </div>
-
-      <div class="v7-arch-section reveal" aria-label="3D Engineering Architecture">
-        <div class="v7-arch-grid">
-          <article class="v7-arch-card">
-            <span class="v7-arch-badge">Edge / Client</span>
-            <h3>Next.js 15 App Router</h3>
-            <p>Sub-millisecond static page generation with dynamic server rendering and responsive streaming.</p>
-            <div class="v7-arch-flow"><span aria-hidden="true"></span> Global CDN Edge</div>
-          </article>
-          <article class="v7-arch-card">
-            <span class="v7-arch-badge">Storage &amp; State</span>
-            <h3>Postgres &amp; Vercel Blob</h3>
-            <p>Atomic relational state coupled with distributed immutable media asset storage.</p>
-            <div class="v7-arch-flow"><span aria-hidden="true"></span> Real-Time Synchronized</div>
-          </article>
-          <article class="v7-arch-card">
-            <span class="v7-arch-badge">Intelligence</span>
-            <h3>AI Receptionist Lab</h3>
-            <p>Contextual qualification engine with instant calendar workflow orchestration.</p>
-            <div class="v7-arch-flow"><span aria-hidden="true"></span> Zero-Latency Simulation</div>
-          </article>
-        </div>
-      </div>
     </section>
 
     <section class="client-strip" aria-label="Enterprise projects and organizations">
+      <div class="v7-chapter" data-v7-scene="network" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 07</span><strong>Enterprise connections</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/network.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="client-strip-head section-shell reveal">
         <p>Projects & organizations I contributed to across the Middle East & GCC</p>
       </div>
@@ -224,26 +250,10 @@
           </div>
         </div>
       </div>
-
-      <div class="v7-network-showcase section-shell reveal" aria-label="Enterprise Network">
-        <div class="v7-network-header">
-          <span>Enterprise Connection Network</span>
-          <span class="headline-blue">GCC &amp; Middle East Delivery</span>
-        </div>
-        <div class="v7-network-pills">
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Honda Middle East</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Dubai Culture</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Department of Health</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Department of Energy</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Dunlop Tyres</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Falken Tyres</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Leejam Fitness</div>
-          <div class="v7-network-pill"><i aria-hidden="true"></i> Al-Ghanim</div>
-        </div>
-      </div>
     </section>
 
     <section class="section-shell projects" id="projects" aria-labelledby="projects-title">
+      <div class="v7-chapter" data-v7-scene="projects" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 08</span><strong>Selected work</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/projects.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>03</span> Selected Work</div>
       <div class="section-heading project-heading reveal">
         <div>
@@ -263,6 +273,7 @@
     </section>
 
     <section class="section-shell home-services" id="services" aria-labelledby="home-services-title">
+      <div class="v7-chapter" data-v7-scene="services" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 09</span><strong>Business solutions</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/services.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>04</span> Services</div>
       <div class="section-heading reveal">
         <div>
@@ -279,40 +290,10 @@
       </div>
     </section>
 
-    <section class="section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
-      <div class="section-index reveal"><span>LAB</span> Interactive Experience</div>
-      <div class="next-lab">
-        <div class="v7-neural-backdrop" aria-hidden="true"><canvas id="v7-neural-canvas"></canvas></div>
-        <div class="next-lab-copy reveal">
-          <p class="kicker">AI · SAAS · CUSTOM WORKFLOWS</p>
-          <h2 id="next-demo-title">Never let an enquiry <span class="headline-blue">go unanswered.</span></h2>
-          <p>Explore how an AI-powered receptionist could qualify enquiries and guide customers towards an appointment, even outside office hours.</p>
-          <div class="next-workflow" aria-label="Appointment workflow">
-            <div data-flow="0"><span>01</span> Enquiry received</div>
-            <div data-flow="1"><span>02</span> Intent understood</div>
-            <div data-flow="2"><span>03</span> Time selected</div>
-            <div data-flow="3"><span>04</span> Demo confirmation</div>
-          </div>
-          <a class="button button-primary" href="/contact?category=ai#project-form">Discuss your automation <span aria-hidden="true">↗</span></a>
-          <p class="next-disclaimer">A local, scripted demonstration. No real AI call, calendar integration, personal information collection or appointment is involved.</p>
-        </div>
-        <div class="next-console reveal" data-receptionist-demo>
-          <div class="next-console-head"><div class="next-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 20h4l4-10 5 20 5-17 5 12 4-5h3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>AI Appointment Receptionist</strong><small><i aria-hidden="true"></i> Interactive simulation</small></div><span class="next-console-tag">DEMO</span></div>
-          <div class="next-industry" role="group" aria-label="Choose an industry">
-            <button type="button" data-industry="healthcare" aria-pressed="true">Hospital</button>
-            <button type="button" data-industry="dental" aria-pressed="false">Dental</button>
-            <button type="button" data-industry="aesthetic" aria-pressed="false">Aesthetics</button>
-            <button type="button" data-industry="roofing" aria-pressed="false">Roofing</button>
-          </div>
-          <div class="next-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Simulated receptionist conversation"><p class="next-msg next-msg-agent">Hello! I’m your demo receptionist. Choose an industry to explore a sample booking.</p></div>
-          <div class="next-choices" role="group" aria-label="Conversation options"></div>
-          <div class="next-console-foot"><span data-demo-state>Ready to explore</span><button type="button" data-demo-reset>Restart demo ↻</button></div>
-          <noscript><p>Enable JavaScript to interact with this demonstration.</p></noscript>
-        </div>
-      </div>
-    </section>
+
 
     <section class="section-shell experience" id="experience" aria-labelledby="experience-title">
+      <div class="v7-chapter" data-v7-scene="journey" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 10</span><strong>Career trajectory</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/journey.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>05</span> Experience</div>
       <div class="experience-grid">
         <div class="section-heading reveal">
@@ -353,6 +334,7 @@
     </section>
 
     <section class="section-shell skills" id="skills" aria-labelledby="skills-title">
+      <div class="v7-chapter" data-v7-scene="network" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 11</span><strong>Technology ecosystem</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/network.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>06</span> Technical Toolkit</div>
       <div class="section-heading reveal">
         <p class="kicker">Technology Stack</p>
@@ -380,6 +362,7 @@
     </section>
 
     <section class="section-shell credentials" id="credentials" aria-labelledby="credentials-title">
+      <div class="v7-chapter" data-v7-scene="credentials" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 12</span><strong>Professional credentials</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/credentials.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>07</span> Credentials</div>
       <div class="credentials-grid">
         <div class="section-heading reveal">
@@ -416,6 +399,7 @@
     </section>
 
     <section class="section-shell home-awards" id="achievements" aria-labelledby="home-awards-title">
+      <div class="v7-chapter" data-v7-scene="awards" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 13</span><strong>Milestones & recognition</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/awards.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <span id="awards" class="anchor-alias" aria-hidden="true"></span>
       <div class="section-index reveal"><span>08</span> Awards</div>
       <div class="section-heading awards-intro reveal">
@@ -429,6 +413,7 @@
     </section>
 
     <section class="section-shell media-section" aria-labelledby="media-title">
+      <div class="v7-chapter" data-v7-scene="media" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 14</span><strong>Creative motion</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/media.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="section-index reveal"><span>09</span> Creative Media</div>
       <div class="media-grid">
         <div class="section-heading reveal">
@@ -446,6 +431,7 @@
     </section>
 
     <section class="statement section-shell" aria-label="Professional philosophy">
+      <div class="v7-chapter" data-v7-scene="philosophy" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 15</span><strong>Design philosophy</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/philosophy.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="statement-lines reveal">
         <p>Engineering gives me the ability to <strong>build.</strong></p>
         <p>Data gives me the ability to <strong>understand.</strong></p>
@@ -455,44 +441,19 @@
       <h2 class="reveal">I bring all four together to create digital experiences <span class="headline-orange">built with</span> <span class="headline-blue">purpose.</span></h2>
     </section>
 
-    <section class="section-shell v7-faq-section" id="faq" aria-labelledby="v7-faq-title">
-      <div class="section-index reveal"><span>08</span> Common Questions</div>
-      <div class="section-heading reveal">
-        <p class="kicker">Technical &amp; Engagement Details</p>
-        <h2 id="v7-faq-title">Frequently asked <span class="headline-orange">questions &amp;</span> <span class="headline-blue">technical scope.</span></h2>
-      </div>
-      <div class="v7-faq-grid">
-        <div class="v7-faq-card reveal">
-          <button class="v7-faq-trigger" type="button" aria-expanded="false">
-            <span>What is the typical timeline for an enterprise or custom AI build?</span>
-            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="v7-faq-answer">
-            <p>Timelines depend on requirements. Custom SaaS prototypes and dashboards typically deliver in 1–3 weeks, while enterprise Sitecore and large-scale integrations run in milestone-based 4–8 week sprints.</p>
-          </div>
-        </div>
-        <div class="v7-faq-card reveal">
-          <button class="v7-faq-trigger" type="button" aria-expanded="false">
-            <span>Can the AI Receptionist integrate with my existing CRM and calendar?</span>
-            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="v7-faq-answer">
-            <p>Yes. Production deployments connect directly to Google Calendar, Outlook, HubSpot, Salesforce, or custom webhooks with strict role-based access control and zero data leakage.</p>
-          </div>
-        </div>
-        <div class="v7-faq-card reveal">
-          <button class="v7-faq-trigger" type="button" aria-expanded="false">
-            <span>How do you handle performance and mobile responsiveness for 3D graphics?</span>
-            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="v7-faq-answer">
-            <p>Every canvas uses automatic device pixel ratio scaling, pauses loops when scrolled off-screen via IntersectionObserver, and honors user reduced-motion and power-saving settings.</p>
-          </div>
-        </div>
+    <section class="section-shell v4-faq" id="questions" aria-labelledby="faq-title">
+      <div class="v7-chapter" data-v7-scene="questions" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 16</span><strong>Questions & answers</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/questions.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
+      <div class="section-heading reveal"><p class="kicker">Common questions</p><h2 id="faq-title">Before we <span class="headline-blue">build.</span></h2><p>What to expect when exploring a new digital project.</p></div>
+      <div class="v4-faq-list">
+        <details><summary>What kinds of projects can we discuss?</summary><p>AI appointment workflows, custom SaaS, enterprise CMS development, data analytics and creative media projects.</p></details>
+        <details><summary>Can I see how the AI receptionist works?</summary><p>Yes. <a href="#ai-experience">Try the interactive simulation</a> to explore an example booking flow. It does not book real appointments.</p></details>
+        <details><summary>Can we integrate with existing systems?</summary><p>We can discuss your current tools, requirements, data handling and integration options before agreeing on scope.</p></details>
+        <details><summary>How do I request a quote?</summary><p>Use the <a href="/contact#project-form">project enquiry form</a> to share your goals and requirements.</p></details>
       </div>
     </section>
 
     <section class="section-shell contact" id="contact" aria-labelledby="contact-title">
+      <div class="v7-chapter" data-v7-scene="contact" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 17</span><strong>From concept to launch</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/contact.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
       <div class="contact-card reveal">
         <div>
           <p class="kicker">Start a Conversation</p>
@@ -511,6 +472,7 @@
   </main>
 
   <footer class="footer section-shell">
+      <div class="v7-chapter" data-v7-scene="footer" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 18</span><strong>End of experience</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/footer.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
     <div class="footer-brand">
       <span class="brand-mark">SB</span>
       <div><strong>Syed Bilal Faheem</strong><span>Software · Data · AI · Media</span></div>

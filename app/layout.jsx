@@ -2,8 +2,8 @@ import MotionEnhancements from './motion-enhancements';
 import ClientScripts from './client-scripts';
 
 export const metadata = {
-  title: 'Syed Bilal — Software, Data, AI & Media',
-  description: 'Portfolio of Syed Bilal Faheem: enterprise Sitecore development, data analytics, AI-powered web applications and digital media.',
+  title: 'Syed Bilal Faheem | AI Automation, SaaS & Software Engineer',
+  description: 'Explore AI appointment receptionists, custom SaaS, enterprise Sitecore development, Power BI and creative media by Syed Bilal Faheem.',
   icons: { icon: '/assets/favicon.svg' }
 };
 

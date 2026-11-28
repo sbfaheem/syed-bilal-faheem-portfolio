@@ -1,0 +1,34 @@
+// Original WebGL scene: no models, textures, footage or code from the reference.
+const vertex = `attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}`;
+const fragment = `
+precision mediump float;
+uniform vec2 uSize,uPointer;
+uniform float uTime,uScroll;
+#define PI 3.14159265
+vec3 center(){return vec3(.74,.24+.045*sin(uTime*.85),0.);}
+float sphere(vec3 p){return length(p-center())-.77;}
+float pillar(vec3 p,vec3 c,vec3 s,float tilt){p-=c;p.x+=p.y*tilt; p.z+=p.y*.16; vec3 q=abs(p)-s;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
+vec2 world(vec3 p){vec2 r=vec2(sphere(p),1.);float d=p.y+1.03;if(d<r.x)r=vec2(d,2.);d=pillar(p,vec3(-1.36,-.42,.23),vec3(.32,.78,.38),.31);if(d<r.x)r=vec2(d,3.);d=pillar(p,vec3(1.98,-.24,-.6),vec3(.30,1.05,.43),-.26);if(d<r.x)r=vec2(d,3.);d=pillar(p,vec3(1.98,-.72,.56),vec3(.44,.38,.29),.25);if(d<r.x)r=vec2(d,3.);return r;}
+vec3 normal(vec3 p){vec2 e=vec2(.003,0.);return normalize(vec3(world(p+e.xyy).x-world(p-e.xyy).x,world(p+e.yxy).x-world(p-e.yxy).x,world(p+e.yyx).x-world(p-e.yyx).x));}
+vec3 orb(vec3 n,vec3 view){float fres=pow(1.-max(0.,dot(n,view)),3.);float band=.5+.5*sin(5.*n.x+3.*n.y+2.*n.z+uTime*.6+1.1*sin(5.*n.y-uTime*.45));vec3 base=mix(vec3(.035,.012,.09),vec3(.43,.08,.78),smoothstep(.28,.92,band)*.83);float spec=pow(max(0.,dot(reflect(-normalize(vec3(-.55,1.,.5)),n),view)),42.);return base+fres*vec3(.40,.26,.80)+spec*vec3(.95,.82,1.);}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*uSize)/uSize.y;vec3 ro=vec3(uPointer.x*.34,.20+uPointer.y*.17-uScroll*.25,4.6-uScroll*.6);vec3 aim=vec3(.10, -.06-uScroll*.1,0.);vec3 fw=normalize(aim-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw);vec3 rd=normalize(fw*1.6+uv.x*rt+uv.y*up);float t=0.;vec2 hit=vec2(0.);for(int i=0;i<64;i++){hit=world(ro+rd*t);if(hit.x<.003||t>13.)break;t+=max(hit.x*.84,.002);}
+vec3 col=vec3(.018,.012,.027);float haze=exp(-2.5*length(uv-vec2(.25,.03)));col+=haze*vec3(.04,.013,.085);if(t<13.&&hit.x<.007){vec3 p=ro+rd*t,n=normal(p),v=-rd;float rim=pow(1.-max(0.,dot(v,n)),3.);float key=max(0.,dot(n,normalize(vec3(-.5,.9,.4))));if(hit.y<1.5){col=orb(n,v);}else if(hit.y<2.5){vec3 r=reflect(rd,n),q=p-center();float b=dot(q,r),c=dot(q,q)-.77*.77,h=b*b-c;col=vec3(.023,.017,.033)+vec3(.085,.019,.14)*exp(-.9*length(p.xz-center().xz));if(h>0.&&-b-sqrt(h)>0.){vec3 sn=normalize(q+r*(-b-sqrt(h)));col+=orb(sn,-r)*.38*exp(-.06*t); }float grid=pow(.5+.5*cos(22.*p.z+2.*sin(p.x*4.)),18.);col+=grid*vec3(.012,.006,.023)*exp(-.10*t);}else{float grain=.5+.5*sin(dot(p,vec3(29.,17.,22.))+sin(dot(p,vec3(13.,8.,21.))));col=vec3(.034,.028,.05)*( .7+key*1.4+grain*.24)+rim*vec3(.10,.065,.17);col+=pow(max(0.,dot(reflect(-normalize(vec3(.5,.8,.4)),n),v)),16.)*vec3(.18,.10,.28);}col=mix(col,vec3(.018,.012,.027),smoothstep(6.,13.,t)*.8);}
+float vig=1.-.35*smoothstep(.28,1.0,length(uv));col*=vig;gl_FragColor=vec4(pow(max(col,0.),vec3(.82)),1.);}`;
+export function initImmersiveHero(main){
+  const canvas=main?.querySelector('[data-immersive-hero]'), hero=canvas?.closest('.hero');
+  if(!canvas||!hero)return ()=>{};
+  const motion=matchMedia('(prefers-reduced-motion: reduce)'), desktop=matchMedia('(min-width: 921px) and (pointer: fine)');
+  const connection=navigator.connection, removers=[];let gl,program,buffer,frame=0,visible=!('IntersectionObserver' in window),dead=false,failed=false,elapsed=0,last=0,px=0,py=0,tx=0,ty=0,scroll=0,loc;
+  const listen=(target,event,fn,opts)=>{target?.addEventListener?.(event,fn,opts);removers.push(()=>target?.removeEventListener?.(event,fn,opts));};
+  const allowed=()=>!dead&&!failed&&visible&&!document.hidden&&!motion.matches&&desktop.matches&&!connection?.saveData&&!document.body.classList.contains('modern-motion-off');
+  const hide=()=>{cancelAnimationFrame(frame);frame=0;last=0;if(hero.classList.contains('v6-live'))hero.classList.remove('v6-live');};
+  function setup(){try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!gl)throw Error('WebGL unavailable');const compile=(type,code)=>{const sh=gl.createShader(type);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const err=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(err);}return sh;};const v=compile(gl.VERTEX_SHADER,vertex),f=compile(gl.FRAGMENT_SHADER,fragment);program=gl.createProgram();gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('WebGL link failed');gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);loc=Object.fromEntries(['uSize','uPointer','uTime','uScroll'].map(k=>[k,gl.getUniformLocation(program,k)]));return true;}catch(e){failed=true;hide();return false;}}
+  function draw(now){frame=0;if(!allowed()){hide();return;}if(!program&&!setup())return;if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}const rect=hero.getBoundingClientRect(),w=Math.max(1,Math.round(Math.min(840,rect.width*.62))),h=Math.max(1,Math.round(w*rect.height/rect.width));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}if(last)elapsed+=Math.min(.05,(now-last)/1000);last=now;px+=(tx-px)*.07;py+=(ty-py)*.07;scroll+=(Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height)))-scroll)*.08;gl.uniform2f(loc.uSize,w,h);gl.uniform2f(loc.uPointer,px,py);gl.uniform1f(loc.uTime,elapsed);gl.uniform1f(loc.uScroll,scroll);gl.drawArrays(gl.TRIANGLES,0,3);if(!hero.classList.contains('v6-live'))hero.classList.add('v6-live');frame=requestAnimationFrame(draw);}
+  const sync=()=>{if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else hide();};
+  listen(hero,'pointermove',e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=1-(e.clientY-r.top)/r.height*2;},{passive:true});listen(hero,'pointerleave',()=>{tx=0;ty=0;});
+  listen(canvas,'webglcontextlost',e=>{e.preventDefault();failed=true;hide();});listen(canvas,'webglcontextrestored',()=>{program=null;buffer=null;gl=null;failed=false;sync();});
+  listen(motion,'change',sync);listen(desktop,'change',sync);listen(connection,'change',sync);listen(document,'visibilitychange',sync);
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{visible=e.some(x=>x.isIntersecting);sync();},{threshold:.05});io.observe(hero);removers.push(()=>io.disconnect());}
+  const mo=new MutationObserver(sync);mo.observe(document.body,{attributes:true,attributeFilter:['class']});removers.push(()=>mo.disconnect());sync();
+  return ()=>{dead=true;hide();removers.forEach(fn=>fn());if(gl){if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}};
+}

@@ -102,9 +102,11 @@
   };
 
   const projectImage = (project, className) => {
-    if (project.imageUrl) {
+    const fallbackArt = { 'monthly-expense-dashboard': '/assets/visuals/expense-concept.svg', 'qaza-namaz-tracker': '/assets/visuals/prayer-concept.svg' };
+    const imageUrl = project.imageUrl || fallbackArt[project.id];
+    if (imageUrl) {
       const wrap = document.createElement('div'); wrap.className = className;
-      const image = document.createElement('img'); image.src = project.imageUrl; image.alt = `${project.title} thumbnail`; image.loading = 'lazy'; wrap.append(image); return wrap;
+      const image = document.createElement('img'); image.src = imageUrl; image.alt = project.imageUrl ? `${project.title} thumbnail` : `${project.title} illustrative concept, not a website screenshot`; image.loading = 'lazy'; wrap.append(image); return wrap;
     }
     const placeholder = document.createElement('div'); placeholder.className = `${className} cms-project-placeholder`;
     placeholder.append(text('span', '', project.category || 'Project'), text('em', '', project.title)); return placeholder;
@@ -125,6 +127,11 @@
     button.type = 'button';
     button.setAttribute('aria-label', `View full details for ${project.title || 'project'}`);
     copy.append(button);
+    if (projectUrl) {
+      const source = text('a', 'v4-project-source', 'Visit project website ↗');
+      source.href = projectUrl; source.target = '_blank'; source.rel = 'noopener noreferrer';
+      source.setAttribute('aria-label', `Visit ${project.title || 'project'} website`); copy.append(source);
+    }
   };
 
   const projectCategoryKey = (project) => {
