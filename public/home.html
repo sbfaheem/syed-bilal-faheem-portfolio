@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="v7-ambient-canvas" class="v7-ambient-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="ambient ambient-orange" aria-hidden="true"></div>
@@ -47,6 +48,7 @@
 
   <main id="main">
     <section class="hero cinematic-hero section-shell" aria-labelledby="hero-title">
+      <div class="v7-hero-3d-scene" aria-hidden="true"><canvas id="v7-hero-canvas"></canvas><div class="v7-reflective-ground"></div></div>
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="eyebrow reveal" data-cms="home.heroEyebrow">CERTIFIED SITECORE 10 .NET DEVELOPER · KARACHI, PAKISTAN</p>
@@ -186,6 +188,29 @@
           <p>Story-led video editing, post-production and digital content shaped for clarity, attention and impact.</p>
         </article>
       </div>
+
+      <div class="v7-arch-section reveal" aria-label="3D Engineering Architecture">
+        <div class="v7-arch-grid">
+          <article class="v7-arch-card">
+            <span class="v7-arch-badge">Edge / Client</span>
+            <h3>Next.js 15 App Router</h3>
+            <p>Sub-millisecond static page generation with dynamic server rendering and responsive streaming.</p>
+            <div class="v7-arch-flow"><span aria-hidden="true"></span> Global CDN Edge</div>
+          </article>
+          <article class="v7-arch-card">
+            <span class="v7-arch-badge">Storage &amp; State</span>
+            <h3>Postgres &amp; Vercel Blob</h3>
+            <p>Atomic relational state coupled with distributed immutable media asset storage.</p>
+            <div class="v7-arch-flow"><span aria-hidden="true"></span> Real-Time Synchronized</div>
+          </article>
+          <article class="v7-arch-card">
+            <span class="v7-arch-badge">Intelligence</span>
+            <h3>AI Receptionist Lab</h3>
+            <p>Contextual qualification engine with instant calendar workflow orchestration.</p>
+            <div class="v7-arch-flow"><span aria-hidden="true"></span> Zero-Latency Simulation</div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="client-strip" aria-label="Enterprise projects and organizations">
@@ -197,6 +222,23 @@
           <div class="marquee-group">
             <span>Honda Middle East</span><i>•</i><span>Dubai Culture</span><i>•</i><span>Dunlop Tyres</span><i>•</i><span>Falken Tyres</span><i>•</i><span>Abu Dhabi Sustainability Group</span><i>•</i><span>Department of Energy</span><i>•</i><span>Department of Health</span><i>•</i><span>Leejam Fitness</span><i>•</i><span>Al-Ghanim</span><i>•</i>
           </div>
+        </div>
+      </div>
+
+      <div class="v7-network-showcase section-shell reveal" aria-label="Enterprise Network">
+        <div class="v7-network-header">
+          <span>Enterprise Connection Network</span>
+          <span class="headline-blue">GCC &amp; Middle East Delivery</span>
+        </div>
+        <div class="v7-network-pills">
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Honda Middle East</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Dubai Culture</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Department of Health</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Department of Energy</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Dunlop Tyres</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Falken Tyres</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Leejam Fitness</div>
+          <div class="v7-network-pill"><i aria-hidden="true"></i> Al-Ghanim</div>
         </div>
       </div>
     </section>
@@ -240,6 +282,7 @@
     <section class="section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
       <div class="section-index reveal"><span>LAB</span> Interactive Experience</div>
       <div class="next-lab">
+        <div class="v7-neural-backdrop" aria-hidden="true"><canvas id="v7-neural-canvas"></canvas></div>
         <div class="next-lab-copy reveal">
           <p class="kicker">AI · SAAS · CUSTOM WORKFLOWS</p>
           <h2 id="next-demo-title">Never let an enquiry <span class="headline-blue">go unanswered.</span></h2>
@@ -410,6 +453,43 @@
         <p>Creative media gives me the ability to <strong>communicate.</strong></p>
       </div>
       <h2 class="reveal">I bring all four together to create digital experiences <span class="headline-orange">built with</span> <span class="headline-blue">purpose.</span></h2>
+    </section>
+
+    <section class="section-shell v7-faq-section" id="faq" aria-labelledby="v7-faq-title">
+      <div class="section-index reveal"><span>08</span> Common Questions</div>
+      <div class="section-heading reveal">
+        <p class="kicker">Technical &amp; Engagement Details</p>
+        <h2 id="v7-faq-title">Frequently asked <span class="headline-orange">questions &amp;</span> <span class="headline-blue">technical scope.</span></h2>
+      </div>
+      <div class="v7-faq-grid">
+        <div class="v7-faq-card reveal">
+          <button class="v7-faq-trigger" type="button" aria-expanded="false">
+            <span>What is the typical timeline for an enterprise or custom AI build?</span>
+            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="v7-faq-answer">
+            <p>Timelines depend on requirements. Custom SaaS prototypes and dashboards typically deliver in 1–3 weeks, while enterprise Sitecore and large-scale integrations run in milestone-based 4–8 week sprints.</p>
+          </div>
+        </div>
+        <div class="v7-faq-card reveal">
+          <button class="v7-faq-trigger" type="button" aria-expanded="false">
+            <span>Can the AI Receptionist integrate with my existing CRM and calendar?</span>
+            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="v7-faq-answer">
+            <p>Yes. Production deployments connect directly to Google Calendar, Outlook, HubSpot, Salesforce, or custom webhooks with strict role-based access control and zero data leakage.</p>
+          </div>
+        </div>
+        <div class="v7-faq-card reveal">
+          <button class="v7-faq-trigger" type="button" aria-expanded="false">
+            <span>How do you handle performance and mobile responsiveness for 3D graphics?</span>
+            <svg class="v7-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="v7-faq-answer">
+            <p>Every canvas uses automatic device pixel ratio scaling, pauses loops when scrolled off-screen via IntersectionObserver, and honors user reduced-motion and power-saving settings.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section-shell contact" id="contact" aria-labelledby="contact-title">
