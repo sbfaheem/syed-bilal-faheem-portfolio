@@ -1,34 +1,468 @@
-// Original WebGL scene: no models, textures, footage or code from the reference.
-const vertex = `attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}`;
-const fragment = `
-precision mediump float;
-uniform vec2 uSize,uPointer;
-uniform float uTime,uScroll;
-#define PI 3.14159265
-vec3 center(){return vec3(.74,.24+.045*sin(uTime*.85),0.);}
-float sphere(vec3 p){return length(p-center())-.77;}
-float pillar(vec3 p,vec3 c,vec3 s,float tilt){p-=c;p.x+=p.y*tilt; p.z+=p.y*.16; vec3 q=abs(p)-s;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
-vec2 world(vec3 p){vec2 r=vec2(sphere(p),1.);float d=p.y+1.03;if(d<r.x)r=vec2(d,2.);d=pillar(p,vec3(-1.36,-.42,.23),vec3(.32,.78,.38),.31);if(d<r.x)r=vec2(d,3.);d=pillar(p,vec3(1.98,-.24,-.6),vec3(.30,1.05,.43),-.26);if(d<r.x)r=vec2(d,3.);d=pillar(p,vec3(1.98,-.72,.56),vec3(.44,.38,.29),.25);if(d<r.x)r=vec2(d,3.);return r;}
-vec3 normal(vec3 p){vec2 e=vec2(.003,0.);return normalize(vec3(world(p+e.xyy).x-world(p-e.xyy).x,world(p+e.yxy).x-world(p-e.yxy).x,world(p+e.yyx).x-world(p-e.yyx).x));}
-vec3 orb(vec3 n,vec3 view){float fres=pow(1.-max(0.,dot(n,view)),3.);float band=.5+.5*sin(5.*n.x+3.*n.y+2.*n.z+uTime*.6+1.1*sin(5.*n.y-uTime*.45));vec3 base=mix(vec3(.035,.012,.09),vec3(.43,.08,.78),smoothstep(.28,.92,band)*.83);float spec=pow(max(0.,dot(reflect(-normalize(vec3(-.55,1.,.5)),n),view)),42.);return base+fres*vec3(.40,.26,.80)+spec*vec3(.95,.82,1.);}
-void main(){vec2 uv=(gl_FragCoord.xy-.5*uSize)/uSize.y;vec3 ro=vec3(uPointer.x*.34,.20+uPointer.y*.17-uScroll*.25,4.6-uScroll*.6);vec3 aim=vec3(.10, -.06-uScroll*.1,0.);vec3 fw=normalize(aim-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw);vec3 rd=normalize(fw*1.6+uv.x*rt+uv.y*up);float t=0.;vec2 hit=vec2(0.);for(int i=0;i<64;i++){hit=world(ro+rd*t);if(hit.x<.003||t>13.)break;t+=max(hit.x*.84,.002);}
-vec3 col=vec3(.018,.012,.027);float haze=exp(-2.5*length(uv-vec2(.25,.03)));col+=haze*vec3(.04,.013,.085);if(t<13.&&hit.x<.007){vec3 p=ro+rd*t,n=normal(p),v=-rd;float rim=pow(1.-max(0.,dot(v,n)),3.);float key=max(0.,dot(n,normalize(vec3(-.5,.9,.4))));if(hit.y<1.5){col=orb(n,v);}else if(hit.y<2.5){vec3 r=reflect(rd,n),q=p-center();float b=dot(q,r),c=dot(q,q)-.77*.77,h=b*b-c;col=vec3(.023,.017,.033)+vec3(.085,.019,.14)*exp(-.9*length(p.xz-center().xz));if(h>0.&&-b-sqrt(h)>0.){vec3 sn=normalize(q+r*(-b-sqrt(h)));col+=orb(sn,-r)*.38*exp(-.06*t); }float grid=pow(.5+.5*cos(22.*p.z+2.*sin(p.x*4.)),18.);col+=grid*vec3(.012,.006,.023)*exp(-.10*t);}else{float grain=.5+.5*sin(dot(p,vec3(29.,17.,22.))+sin(dot(p,vec3(13.,8.,21.))));col=vec3(.034,.028,.05)*( .7+key*1.4+grain*.24)+rim*vec3(.10,.065,.17);col+=pow(max(0.,dot(reflect(-normalize(vec3(.5,.8,.4)),n),v)),16.)*vec3(.18,.10,.28);}col=mix(col,vec3(.018,.012,.027),smoothstep(6.,13.,t)*.8);}
-float vig=1.-.35*smoothstep(.28,1.0,length(uv));col*=vig;gl_FragColor=vec4(pow(max(col,0.),vec3(.82)),1.);}`;
-export function initImmersiveHero(main){
-  const canvas=main?.querySelector('[data-immersive-hero]'), hero=canvas?.closest('.hero');
-  if(!canvas||!hero)return ()=>{};
-  const motion=matchMedia('(prefers-reduced-motion: reduce)'), desktop=matchMedia('(min-width: 921px) and (pointer: fine)');
-  const connection=navigator.connection, removers=[];let gl,program,buffer,frame=0,visible=!('IntersectionObserver' in window),dead=false,failed=false,elapsed=0,last=0,px=0,py=0,tx=0,ty=0,scroll=0,loc;
-  const listen=(target,event,fn,opts)=>{target?.addEventListener?.(event,fn,opts);removers.push(()=>target?.removeEventListener?.(event,fn,opts));};
-  const allowed=()=>!dead&&!failed&&visible&&!document.hidden&&!motion.matches&&desktop.matches&&!connection?.saveData&&!document.body.classList.contains('modern-motion-off');
-  const hide=()=>{cancelAnimationFrame(frame);frame=0;last=0;if(hero.classList.contains('v6-live'))hero.classList.remove('v6-live');};
-  function setup(){try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!gl)throw Error('WebGL unavailable');const compile=(type,code)=>{const sh=gl.createShader(type);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const err=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(err);}return sh;};const v=compile(gl.VERTEX_SHADER,vertex),f=compile(gl.FRAGMENT_SHADER,fragment);program=gl.createProgram();gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('WebGL link failed');gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);loc=Object.fromEntries(['uSize','uPointer','uTime','uScroll'].map(k=>[k,gl.getUniformLocation(program,k)]));return true;}catch(e){failed=true;hide();return false;}}
-  function draw(now){frame=0;if(!allowed()){hide();return;}if(!program&&!setup())return;if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}const rect=hero.getBoundingClientRect(),w=Math.max(1,Math.round(Math.min(840,rect.width*.62))),h=Math.max(1,Math.round(w*rect.height/rect.width));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}if(last)elapsed+=Math.min(.05,(now-last)/1000);last=now;px+=(tx-px)*.07;py+=(ty-py)*.07;scroll+=(Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height)))-scroll)*.08;gl.uniform2f(loc.uSize,w,h);gl.uniform2f(loc.uPointer,px,py);gl.uniform1f(loc.uTime,elapsed);gl.uniform1f(loc.uScroll,scroll);gl.drawArrays(gl.TRIANGLES,0,3);if(!hero.classList.contains('v6-live'))hero.classList.add('v6-live');frame=requestAnimationFrame(draw);}
-  const sync=()=>{if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else hide();};
-  listen(hero,'pointermove',e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=1-(e.clientY-r.top)/r.height*2;},{passive:true});listen(hero,'pointerleave',()=>{tx=0;ty=0;});
-  listen(canvas,'webglcontextlost',e=>{e.preventDefault();failed=true;hide();});listen(canvas,'webglcontextrestored',()=>{program=null;buffer=null;gl=null;failed=false;sync();});
-  listen(motion,'change',sync);listen(desktop,'change',sync);listen(connection,'change',sync);listen(document,'visibilitychange',sync);
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{visible=e.some(x=>x.isIntersecting);sync();},{threshold:.05});io.observe(hero);removers.push(()=>io.disconnect());}
-  const mo=new MutationObserver(sync);mo.observe(document.body,{attributes:true,attributeFilter:['class']});removers.push(()=>mo.disconnect());sync();
-  return ()=>{dead=true;hide();removers.forEach(fn=>fn());if(gl){if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}};
+// Portfolio V7.0 — Immersive 3D WebGL Hero Engine
+// Powered by Three.js with custom GLSL liquid chrome shader, dual gyroscopic orbit rings,
+// reflective horizon grid, and atmospheric stardust constellation.
+// Zero layout shifts, pause-offscreen IntersectionObserver, full reduced-motion & saveData support.
+
+import * as THREE from './three.module.js';
+
+export function initImmersiveHero(main) {
+  const canvas = main?.querySelector('[data-immersive-hero]');
+  const hero = canvas?.closest('.hero');
+  if (!canvas || !hero) return () => {};
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  const removers = [];
+
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let liquidSphere = null;
+  let outerRing = null;
+  let innerRing = null;
+  let sat1 = null, sat2 = null, sat3 = null;
+  let gridMesh = null;
+  let starField = null;
+
+  let frame = 0;
+  let visible = !('IntersectionObserver' in window);
+  let dead = false;
+  let failed = false;
+  let elapsed = 0;
+  let last = 0;
+
+  // Track pointer & scroll uniforms for contract and interaction
+  const uPointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let uScroll = 0;
+
+  const listen = (target, event, fn, opts) => {
+    target?.addEventListener?.(event, fn, opts);
+    removers.push(() => target?.removeEventListener?.(event, fn, opts));
+  };
+
+  const allowed = () => {
+    return !dead && !failed && visible && !document.hidden &&
+      !motion.matches && !connection?.saveData &&
+      !document.body.classList.contains('modern-motion-off');
+  };
+
+  const hide = () => {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    last = 0;
+    if (hero.classList.contains('v6-live')) {
+      hero.classList.remove('v6-live');
+    }
+  };
+
+  function setup() {
+    try {
+      const isMobile = window.innerWidth <= 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+
+      // WebGL Renderer with performance optimization
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: !isMobile,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(dpr);
+      renderer.setClearColor(0x000000, 0);
+
+      const rect = hero.getBoundingClientRect();
+      const w = Math.max(300, rect.width || window.innerWidth);
+      const h = Math.max(300, rect.height || window.innerHeight);
+      renderer.setSize(w, h, false);
+
+      // Scene & Camera
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(isMobile ? 0 : 0.65, 0.25, isMobile ? 5.8 : 5.1);
+
+      // 1. Organic Liquid Chrome Sphere Shader
+      const sphereGeo = new THREE.IcosahedronGeometry(isMobile ? 1.05 : 1.35, isMobile ? 36 : 64);
+      const sphereMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uLightPos: { value: new THREE.Vector3(2.5, 3.5, 4.0) },
+          uColorA: { value: new THREE.Color(0xa855f7) }, // Electric violet
+          uColorB: { value: new THREE.Color(0x06b6d4) }, // Cyber cyan
+          uColorC: { value: new THREE.Color(0xf97316) }  // Solar accent
+        },
+        vertexShader: `
+          uniform float uTime;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            // Simplex-harmonic organic liquid displacement
+            float wave1 = sin(position.x * 3.2 + uTime * 1.6) * cos(position.y * 3.0 + uTime * 1.3) * sin(position.z * 3.1 + uTime * 1.4);
+            float wave2 = sin(position.y * 6.5 + uTime * 2.2) * 0.35;
+            float disp = (wave1 + wave2) * 0.13;
+            vec3 displaced = position + normal * disp;
+
+            vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+            vWorldPosition = worldPos.xyz;
+            vViewDir = normalize(cameraPosition - worldPos.xyz);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uLightPos;
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          uniform vec3 uColorC;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vec3 n = normalize(vNormal);
+            vec3 v = normalize(vViewDir);
+            vec3 l = normalize(uLightPos - vWorldPosition);
+
+            // Metallic obsidian base with iridescent reflection
+            float fresnel = pow(1.0 - max(0.0, dot(n, v)), 2.6);
+            float diff = max(0.0, dot(n, l));
+            vec3 r = reflect(-l, n);
+            float spec = pow(max(0.0, dot(r, v)), 42.0);
+
+            // Shifting iridescent color spectrum
+            float band = sin(dot(n, vec3(2.5, 4.0, 3.2)) + uTime * 0.9) * 0.5 + 0.5;
+            vec3 irid = mix(uColorA, uColorB, band);
+            irid = mix(irid, uColorC, pow(band, 4.0) * 0.4);
+
+            vec3 baseCol = vec3(0.035, 0.02, 0.065);
+            vec3 col = baseCol + irid * (fresnel * 1.3 + diff * 0.35) + vec3(1.0, 0.92, 1.0) * spec * 1.5;
+            gl_FragColor = vec4(col, 0.98);
+          }
+        `,
+        transparent: true
+      });
+
+      liquidSphere = new THREE.Mesh(sphereGeo, sphereMat);
+      liquidSphere.position.set(isMobile ? 0 : 1.25, isMobile ? 0.4 : 0.15, 0);
+      scene.add(liquidSphere);
+
+      // 2. Dual Concentric Gyroscopic Rings
+      const ringMat1 = new THREE.MeshBasicMaterial({
+        color: 0xc084fc,
+        transparent: true,
+        opacity: 0.82,
+        wireframe: false
+      });
+      const ringMat2 = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.74,
+        wireframe: false
+      });
+
+      const ringGeo1 = new THREE.TorusGeometry(isMobile ? 1.6 : 2.15, 0.024, 24, 100);
+      const ringGeo2 = new THREE.TorusGeometry(isMobile ? 1.35 : 1.8, 0.02, 24, 100);
+
+      outerRing = new THREE.Mesh(ringGeo1, ringMat1);
+      innerRing = new THREE.Mesh(ringGeo2, ringMat2);
+
+      outerRing.position.copy(liquidSphere.position);
+      innerRing.position.copy(liquidSphere.position);
+
+      scene.add(outerRing);
+      scene.add(innerRing);
+
+      // Satellites orbiting the rings
+      const satGeo = new THREE.SphereGeometry(0.06, 16, 16);
+      sat1 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      sat2 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+      sat3 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+      scene.add(sat1);
+      scene.add(sat2);
+      scene.add(sat3);
+
+      // 3. Infinite Reflective Horizon Ground Grid
+      const gridGeo = new THREE.PlaneGeometry(90, 90, isMobile ? 35 : 60, isMobile ? 35 : 60);
+      const gridMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSpherePos: { value: liquidSphere.position }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uSpherePos;
+          varying vec3 vWorldPos;
+
+          void main() {
+            vec2 coord = vWorldPos.xz;
+            vec2 grid = abs(fract(coord * 0.45 - 0.5) - 0.5) / fwidth(coord * 0.45);
+            float line = 1.0 - min(min(grid.x, grid.y), 1.0);
+
+            // Distance fog fade
+            float dist = length(vWorldPos.xz - vec2(0.65, 0.0));
+            float fade = exp(-dist * 0.11);
+
+            // Shimmer pulses moving toward viewer
+            float pulse = sin(vWorldPos.z * 1.8 - uTime * 2.2) * 0.5 + 0.5;
+
+            // Orb reflection pool on ground
+            float reflDist = length(vWorldPos.xz - uSpherePos.xz);
+            float refl = exp(-reflDist * 0.95) * 0.75;
+
+            vec3 gridColor = mix(vec3(0.55, 0.25, 0.95), vec3(0.2, 0.75, 1.0), pulse);
+            vec3 col = gridColor * line * 0.45 * fade + vec3(0.6, 0.3, 0.9) * refl * fade;
+
+            gl_FragColor = vec4(col, fade * (line * 0.6 + refl * 0.8));
+          }
+        `,
+        transparent: true,
+        depthWrite: false
+      });
+
+      gridMesh = new THREE.Mesh(gridGeo, gridMat);
+      gridMesh.rotation.x = -Math.PI / 2;
+      gridMesh.position.y = isMobile ? -1.8 : -1.65;
+      scene.add(gridMesh);
+
+      // 4. Atmospheric Stardust Constellation
+      const starCount = isMobile ? 120 : 280;
+      const starGeo = new THREE.BufferGeometry();
+      const starPositions = new Float32Array(starCount * 3);
+      const starColors = new Float32Array(starCount * 3);
+
+      for (let i = 0; i < starCount; i++) {
+        starPositions[i * 3] = (Math.random() - 0.5) * 16 + (isMobile ? 0 : 0.6);
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        starPositions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+
+        const isViolet = Math.random() > 0.4;
+        starColors[i * 3] = isViolet ? 0.78 : 0.22;
+        starColors[i * 3 + 1] = isViolet ? 0.45 : 0.78;
+        starColors[i * 3 + 2] = 1.0;
+      }
+
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+      const starMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.055 : 0.075,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.8,
+        depthWrite: false
+      });
+
+      starField = new THREE.Points(starGeo, starMat);
+      scene.add(starField);
+
+      return true;
+    } catch (e) {
+      console.warn('WebGL hero initialisation fallback:', e);
+      failed = true;
+      hide();
+      return false;
+    }
+  }
+
+  function resize() {
+    if (!renderer || !camera || !hero) return;
+    const rect = hero.getBoundingClientRect();
+    const isMobile = window.innerWidth <= 768;
+    const w = Math.max(300, rect.width || window.innerWidth);
+    const h = Math.max(300, rect.height || window.innerHeight);
+
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!allowed()) {
+      hide();
+      return;
+    }
+    if (!renderer && !setup()) return;
+
+    // Cap at ~60fps
+    if (last && now - last < 16) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+
+    if (last) elapsed += Math.min(0.06, (now - last) / 1000);
+    last = now;
+
+    // Smooth cursor interpolation
+    uPointer.x += (uPointer.tx - uPointer.x) * 0.065;
+    uPointer.y += (uPointer.ty - uPointer.y) * 0.065;
+
+    // Smooth scroll interpolation
+    const rect = hero.getBoundingClientRect();
+    const currentScroll = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+    uScroll += (currentScroll - uScroll) * 0.08;
+
+    const isMobile = window.innerWidth <= 768;
+
+    // Animate Liquid Sphere
+    if (liquidSphere) {
+      liquidSphere.material.uniforms.uTime.value = elapsed;
+      liquidSphere.material.uniforms.uLightPos.value.set(
+        2.5 + uPointer.x * 2.0,
+        3.5 + uPointer.y * 2.0,
+        4.0 - uScroll * 2.0
+      );
+      liquidSphere.rotation.y = elapsed * 0.2 + uPointer.x * 0.4;
+      liquidSphere.rotation.x = uPointer.y * 0.3;
+    }
+
+    // Animate Gyroscopic Rings
+    if (outerRing && innerRing) {
+      outerRing.rotation.x = elapsed * 0.42;
+      outerRing.rotation.y = elapsed * 0.58 + uPointer.x * 0.3;
+      outerRing.rotation.z = Math.sin(elapsed * 0.3) * 0.35;
+
+      innerRing.rotation.x = -elapsed * 0.51 + 0.7;
+      innerRing.rotation.y = -elapsed * 0.4 + uPointer.y * 0.3;
+      innerRing.rotation.z = Math.cos(elapsed * 0.38) * 0.45;
+
+      // Orbiting Satellites
+      const rOuter = isMobile ? 1.6 : 2.15;
+      const rInner = isMobile ? 1.35 : 1.8;
+      const basePos = liquidSphere.position;
+
+      if (sat1) {
+        const a1 = elapsed * 0.9;
+        sat1.position.set(
+          basePos.x + Math.cos(a1) * rOuter,
+          basePos.y + Math.sin(a1) * Math.cos(outerRing.rotation.x) * rOuter,
+          basePos.z + Math.sin(a1) * Math.sin(outerRing.rotation.x) * rOuter
+        );
+      }
+      if (sat2) {
+        const a2 = elapsed * 1.1 + Math.PI;
+        sat2.position.set(
+          basePos.x + Math.cos(a2) * rOuter,
+          basePos.y + Math.sin(a2) * Math.cos(outerRing.rotation.x) * rOuter,
+          basePos.z + Math.sin(a2) * Math.sin(outerRing.rotation.x) * rOuter
+        );
+      }
+      if (sat3) {
+        const a3 = -elapsed * 1.3;
+        sat3.position.set(
+          basePos.x + Math.sin(a3) * Math.sin(innerRing.rotation.y) * rInner,
+          basePos.y + Math.sin(a3) * Math.cos(innerRing.rotation.y) * rInner,
+          basePos.z + Math.cos(a3) * rInner
+        );
+      }
+    }
+
+    // Animate Reflective Horizon Grid
+    if (gridMesh) {
+      gridMesh.material.uniforms.uTime.value = elapsed;
+    }
+
+    // Animate Star Field
+    if (starField) {
+      starField.rotation.y = elapsed * 0.025 + uPointer.x * 0.05;
+      starField.rotation.x = uPointer.y * 0.04;
+    }
+
+    // Camera inertia damping & scroll zoom
+    const targetCamX = (isMobile ? 0 : 0.65) + uPointer.x * 0.45;
+    const targetCamY = (isMobile ? 0.25 : 0.2) + uPointer.y * 0.35 - uScroll * 0.45;
+    const targetCamZ = (isMobile ? 5.8 : 5.1) - uScroll * 1.2;
+
+    camera.position.x += (targetCamX - camera.position.x) * 0.06;
+    camera.position.y += (targetCamY - camera.position.y) * 0.06;
+    camera.position.z += (targetCamZ - camera.position.z) * 0.06;
+    camera.lookAt(isMobile ? 0 : 0.7, -0.1 - uScroll * 0.2, 0);
+
+    renderer.render(scene, camera);
+
+    if (!hero.classList.contains('v6-live')) {
+      hero.classList.add('v6-live');
+    }
+
+    frame = requestAnimationFrame(draw);
+  }
+
+  const sync = () => {
+    if (allowed()) {
+      if (!frame) frame = requestAnimationFrame(draw);
+    } else {
+      hide();
+    }
+  };
+
+  listen(window, 'resize', resize, { passive: true });
+
+  listen(hero, 'pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    uPointer.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    uPointer.ty = 1 - ((e.clientY - r.top) / r.height) * 2;
+  }, { passive: true });
+
+  listen(hero, 'pointerleave', () => {
+    uPointer.tx = 0;
+    uPointer.ty = 0;
+  });
+
+  listen(canvas, 'webglcontextlost', (e) => {
+    e.preventDefault();
+    failed = true;
+    hide();
+  });
+
+  listen(canvas, 'webglcontextrestored', () => {
+    renderer = null;
+    scene = null;
+    camera = null;
+    failed = false;
+    sync();
+  });
+
+  listen(motion, 'change', sync);
+  listen(connection, 'change', sync);
+  listen(document, 'visibilitychange', sync);
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((x) => x.isIntersecting);
+      sync();
+    }, { threshold: 0.05 });
+    io.observe(hero);
+    removers.push(() => io.disconnect());
+  }
+
+  const mo = new MutationObserver(sync);
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  removers.push(() => mo.disconnect());
+
+  sync();
+
+  return () => {
+    dead = true;
+    hide();
+    removers.forEach((fn) => fn());
+    if (renderer) {
+      renderer.dispose();
+      renderer = null;
+    }
+  };
 }

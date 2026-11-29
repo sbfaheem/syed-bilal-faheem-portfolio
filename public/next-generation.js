@@ -123,14 +123,152 @@ export function initNextGeneration(header) {
     const log = demo.querySelector('.next-chat'), choices = demo.querySelector('.next-choices'), status = demo.querySelector('[data-demo-state]');
     const tabs = [...demo.querySelectorAll('[data-industry]')];
     let industry = 'healthcare', service = '', slot = '';
-    const addMessage = (text, role='agent') => { const p=document.createElement('p'); p.className=`next-msg next-msg-${role}`; p.textContent=text; log.append(p); log.scrollTop=log.scrollHeight; };
-    const setStep = (n, text) => { status.textContent=text; main.querySelectorAll('[data-flow]').forEach(el => { const i=Number(el.dataset.flow); el.classList.toggle('is-complete', i<n); el.classList.toggle('is-current', i===n); }); };
-    const options = (items) => { choices.replaceChildren(); items.forEach(([label, action]) => { const b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click',()=>{ const focusWasHere=choices.contains(document.activeElement); action(); if (focusWasHere) (choices.querySelector('button') || demo.querySelector('[data-demo-reset]'))?.focus({preventScroll:true}); }); choices.append(b); }); };
-    const start = (key) => { industry=key; service=''; slot=''; log.replaceChildren(); tabs.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.industry===key))); addMessage(`Hello! Welcome to our demo ${industries[key].name}. How can I help you today?`); setStep(0,'Step 1 of 4 · Choose a service'); options(industries[key].services.map(name=>[name,()=>selectService(name)])); };
-    const selectService = (name) => { service=name; addMessage(`I’d like to request: ${name}.`,'user'); addMessage('Of course. Here are two example appointment times. Which works for you?'); setStep(1,'Step 2 of 4 · Select a sample time'); options(['Tomorrow · 10:00 AM','Tomorrow · 2:30 PM'].map(time=>[time,()=>selectSlot(time)])); };
-    const selectSlot = (time) => { slot=time; addMessage(time,'user'); addMessage(`Great. Your sample request is ${service} at ${slot}. Shall I confirm this demonstration?`); setStep(2,'Step 3 of 4 · Review'); options([['Confirm demo',confirm],['Choose another time',()=>selectService(service)]]); };
-    const confirm = () => { addMessage('Confirm demo','user'); addMessage('Demo complete! In a deployed system, a calendar integration could check availability and create a real booking. No appointment has been made here.'); setStep(4,'Step 4 of 4 · Demo complete'); options([['Try again',()=>start(industry)]]); };
-    tabs.forEach(b=>listen(b,'click',()=>start(b.dataset.industry))); listen(demo.querySelector('[data-demo-reset]'),'click',()=>start(industry)); start(industry);
+
+    // Holographic Neural Voice Visualizer Canvas
+    const vizWrap = document.createElement('div');
+    vizWrap.className = 'next-receptionist-viz';
+    vizWrap.innerHTML = '<canvas width="320" height="70" aria-hidden="true"></canvas><div class="next-viz-status"><span></span><label>AI VOICE CO-PILOT ACTIVE</label></div>';
+    demo.querySelector('.next-console-head')?.after(vizWrap);
+
+    const vizCanvas = vizWrap.querySelector('canvas');
+    const vCtx = vizCanvas?.getContext('2d');
+    let speechEnergy = 0.5;
+    let vizRaf = 0;
+    let vizElapsed = 0;
+    let vizLast = 0;
+
+    const pulseSpeech = (boost = 1.0) => {
+      speechEnergy = Math.min(2.5, speechEnergy + boost);
+    };
+
+    const drawViz = (now) => {
+      vizRaf = 0;
+      if (noMotion() || !vCtx) return;
+      if (!vizLast) vizLast = now;
+      const dt = Math.min(0.06, (now - vizLast) / 1000);
+      vizLast = now;
+      vizElapsed += dt;
+
+      // Damp speech energy back to resting idle
+      speechEnergy += (0.35 - speechEnergy) * 0.08;
+
+      const w = vizCanvas.width;
+      const h = vizCanvas.height;
+      vCtx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      // Draw 3D-projected neural waveform rings
+      for (let ring = 0; ring < 3; ring++) {
+        const rBase = 18 + ring * 12;
+        vCtx.beginPath();
+        const pts = 48;
+        for (let i = 0; i <= pts; i++) {
+          const theta = (i * Math.PI * 2) / pts;
+          const harmonic = Math.sin(theta * 6 + vizElapsed * 4.5 + ring) * Math.cos(theta * 3 - vizElapsed * 2);
+          const r = rBase + harmonic * (4 + speechEnergy * 9);
+          // 3D tilt perspective
+          const x = cx + Math.cos(theta) * r * 2.2;
+          const y = cy + Math.sin(theta) * r * 0.65;
+          if (i === 0) vCtx.moveTo(x, y);
+          else vCtx.lineTo(x, y);
+        }
+        vCtx.closePath();
+        vCtx.strokeStyle = ring === 0 ? '#38bdf8' : (ring === 1 ? '#c084fc' : '#a855f7');
+        vCtx.globalAlpha = Math.min(0.85, 0.25 + speechEnergy * 0.4 - ring * 0.08);
+        vCtx.lineWidth = 1.5;
+        vCtx.stroke();
+      }
+
+      // Draw neural core node
+      const coreR = Math.max(3, 4 + speechEnergy * 4);
+      vCtx.beginPath();
+      vCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      vCtx.fillStyle = '#38bdf8';
+      vCtx.shadowColor = '#38bdf8';
+      vCtx.shadowBlur = 10;
+      vCtx.globalAlpha = 0.9;
+      vCtx.fill();
+      vCtx.shadowBlur = 0;
+      vCtx.globalAlpha = 1.0;
+
+      vizRaf = requestAnimationFrame(drawViz);
+    };
+
+    if (!noMotion()) {
+      vizRaf = requestAnimationFrame(drawViz);
+      removers.push(() => {
+        if (vizRaf) cancelAnimationFrame(vizRaf);
+      });
+    }
+
+    const addMessage = (text, role='agent') => {
+      const p=document.createElement('p');
+      p.className=`next-msg next-msg-${role}`;
+      p.textContent=text;
+      log.append(p);
+      log.scrollTop=log.scrollHeight;
+      pulseSpeech(role === 'agent' ? 1.6 : 0.9);
+    };
+    const setStep = (n, text) => {
+      status.textContent=text;
+      main.querySelectorAll('[data-flow]').forEach(el => {
+        const i=Number(el.dataset.flow);
+        el.classList.toggle('is-complete', i<n);
+        el.classList.toggle('is-current', i===n);
+      });
+    };
+    const options = (items) => {
+      choices.replaceChildren();
+      items.forEach(([label, action]) => {
+        const b=document.createElement('button');
+        b.type='button';
+        b.textContent=label;
+        b.addEventListener('click',()=>{
+          const focusWasHere=choices.contains(document.activeElement);
+          pulseSpeech(1.2);
+          action();
+          if (focusWasHere) (choices.querySelector('button') || demo.querySelector('[data-demo-reset]'))?.focus({preventScroll:true});
+        });
+        choices.append(b);
+      });
+    };
+    const start = (key) => {
+      industry=key;
+      service='';
+      slot='';
+      log.replaceChildren();
+      tabs.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.industry===key)));
+      pulseSpeech(1.8);
+      addMessage(`Hello! Welcome to our demo ${industries[key].name}. How can I help you today?`);
+      setStep(0,'Step 1 of 4 · Choose a service');
+      options(industries[key].services.map(name=>[name,()=>selectService(name)]));
+    };
+    const selectService = (name) => {
+      service=name;
+      addMessage(`I’d like to request: ${name}.`,'user');
+      addMessage('Of course. Here are two example appointment times. Which works for you?');
+      setStep(1,'Step 2 of 4 · Select a sample time');
+      options(['Tomorrow · 10:00 AM','Tomorrow · 2:30 PM'].map(time=>[time,()=>selectSlot(time)]));
+    };
+    const selectSlot = (time) => {
+      slot=time;
+      addMessage(time,'user');
+      addMessage(`Great. Your sample request is ${service} at ${slot}. Shall I confirm this demonstration?`);
+      setStep(2,'Step 3 of 4 · Review');
+      options([['Confirm demo',confirm],['Choose another time',()=>selectService(service)]]);
+    };
+    const confirm = () => {
+      addMessage('Confirm demo','user');
+      addMessage('Demo complete! In a deployed system, a calendar integration could check availability and create a real booking. No appointment has been made here.');
+      setStep(4,'Step 4 of 4 · Demo complete');
+      pulseSpeech(2.4);
+      options([['Try again',()=>start(industry)]]);
+    };
+    tabs.forEach(b=>listen(b,'click',()=>start(b.dataset.industry)));
+    listen(demo.querySelector('[data-demo-reset]'),'click',()=>start(industry));
+    start(industry);
   }
   return () => { removers.forEach(fn=>fn()); observers.forEach(o=>o.disconnect()); animations.forEach(a=>a.cancel()); countFrames.forEach(cancelAnimationFrame); countFrames.clear(); main.querySelectorAll('.counter').forEach(el=>{el.textContent=`${el.dataset.target || 0}${el.dataset.suffix || ''}`;}); cancelAnimationFrame(frame); clearSpotlight(); progress.remove(); toggle.remove(); skillControls?.remove(); main.querySelectorAll('.tech-group[hidden]').forEach(el=>el.hidden=false); document.body.classList.remove('modern-motion-off'); };
 }

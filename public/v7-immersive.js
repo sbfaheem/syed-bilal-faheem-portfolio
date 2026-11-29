@@ -369,7 +369,8 @@ export function initV7Immersive() {
     const tiltCards = document.querySelectorAll(
       '.portrait-card, .expertise-card, .scope-card, .home-featured-card, ' +
       '.project-card, .dashboard-card, .media-project-card, .credential-card, ' +
-      '.achievement-card, .contact-detail-card, .v7-arch-card, .v7-faq-card'
+      '.achievement-card, .contact-detail-card, .v7-arch-card, .v7-faq-card, ' +
+      '.service-card, .stat-card, .tech-group, .portfolio-hero-panel, .next-console'
     );
 
     tiltCards.forEach((card) => {
