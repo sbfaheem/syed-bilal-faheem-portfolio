@@ -5,6 +5,7 @@ import { initVioletExperience } from './violet-experience.js';
 import { initSpatialExperience } from './spatial-experience.js';
 import { initNextGeneration } from './next-generation.js';
 import { initV7Immersive } from './v7-immersive.js';
+import { initFilmStoryExtras } from './film-story-extras.js';
 // Shared by Next.js and the standalone HTML fallback. No wheel/touch hijacking,
 // scroll-driven transforms, permanent animation layers, or animation libraries.
 const controllerKey = '__portfolioScrollController';
@@ -56,6 +57,7 @@ export function initPortfolioScroll() {
   const destroyImmersiveHero = initImmersiveHero(document.querySelector("main"));
   const destroyHeroVideo = initHeroVideo(document.querySelector("main"));
   const destroyV7 = initV7Immersive();
+  const destroyFilmExtras = initFilmStoryExtras();
   const root = document.documentElement;
   root.classList.add('portfolio-scroll-ready');
   const nav = header.querySelector('.nav');
@@ -264,6 +266,7 @@ export function initPortfolioScroll() {
     destroySpatial();
     destroyNextGeneration();
     destroyV7?.();
+    destroyFilmExtras?.();
     removers.forEach((remove) => remove());
     cancelAnimationFrame(frame);
     clearTimeout(initialTimer);

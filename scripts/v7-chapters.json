@@ -1,19 +1,14 @@
 {
   "home.html": [
     "metrics",
-    "services",
     "ai",
     "identity",
     "architecture",
-    "network",
     "projects",
     "services",
     "journey",
     "network",
     "credentials",
-    "awards",
-    "media",
-    "philosophy",
     "questions",
     "contact",
     "footer"
