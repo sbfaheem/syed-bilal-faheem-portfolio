@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// Deterministic hash & cellular/ridged noise helpers for procedural obsidian rock geometry
 function hash2(x, y) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
   return s - Math.floor(s);
@@ -56,20 +55,18 @@ function ridgedCanyonNoise(x, y) {
     amp *= 0.48;
   }
   const facets = voronoiEdge2(x * 0.32, y * 0.24);
-  return sum * 1.9 + facets * 1.1;
+  return sum * 1.85 + facets * 1.05;
 }
 
 function buildCanyonWallGeometry(THREE, side, segX, segY) {
-  // side: -1 for left wall, +1 for right wall
-  const geo = new THREE.PlaneGeometry(40, 112, segX, segY);
+  const geo = new THREE.PlaneGeometry(36, 114, segX, segY);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i); // maps to Z depth once rotated
-    const py = pos.getY(i); // maps to vertical descent Y
+    const px = pos.getX(i);
+    const py = pos.getY(i);
     const noiseVal = ridgedCanyonNoise(px + side * 13.7, py + side * 4.1);
-    const overhang = Math.sin(py * 0.08 + side * 1.2) * 0.65;
-    // Inward protrusion towards chasm center (negative side flips displacement inward)
-    const inward = (noiseVal - 1.15) * 1.55 + overhang;
+    const overhang = Math.sin(py * 0.08 + side * 1.2) * 0.45;
+    const inward = (noiseVal - 1.35) * 1.4 + overhang;
     pos.setZ(i, inward);
   }
   pos.needsUpdate = true;
@@ -95,17 +92,15 @@ function buildBoulderGeometry(THREE) {
 function buildDimEnvironmentMap(THREE, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x010102);
+  envScene.background = new THREE.Color(0x050507);
 
-  // Subtle cool silvery rim strip overhead
-  const stripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdbe4ff).multiplyScalar(1.35) });
-  const topStrip = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.4), stripMat);
+  const stripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdbe4ff).multiplyScalar(1.25) });
+  const topStrip = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.3), stripMat);
   topStrip.position.set(0, 7.5, -2);
   topStrip.rotation.x = Math.PI / 2;
   envScene.add(topStrip);
 
-  // Faint lavender grazing rim fill from left & right ridges
-  const lavMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc9b8ff).multiplyScalar(0.55) });
+  const lavMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc9b8ff).multiplyScalar(0.5) });
   const leftFill = new THREE.Mesh(new THREE.PlaneGeometry(2, 10), lavMat);
   leftFill.position.set(-7, 1, 2);
   leftFill.rotation.y = Math.PI / 2;
@@ -147,7 +142,6 @@ const SPHERE_FRAGMENT = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vLocalPos;
 
-  // Compact 3D value noise for smooth flowing liquid surface gradients
   float hash3(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
     p *= 17.0;
@@ -182,15 +176,10 @@ const SPHERE_FRAGMENT = /* glsl */ `
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
 
-    // Flowing noise coordinate driven by time & descent
     vec3 flowCoord = vLocalPos * 1.45 + vec3(uTime * 0.14, uTime * 0.11 + uScroll * 1.4, -uTime * 0.12);
     float n1 = fbm(flowCoord);
     float n2 = fbm(flowCoord * 1.35 + vec3(n1 * 1.6));
 
-    // Iridescent palette stops:
-    // Start (0.0): Magenta #E83CC8 -> Blue #2E8BFF
-    // Mid   (0.5): Pastel Peach #FFD1BA -> Lavender #C9B8FF
-    // End   (1.0): Saturated Magenta #E83CC8 -> Deep Electric Blue #2E8BFF
     vec3 cMagenta = vec3(0.910, 0.235, 0.784);
     vec3 cBlue    = vec3(0.180, 0.545, 1.000);
     vec3 cPeach   = vec3(1.000, 0.820, 0.729);
@@ -201,11 +190,9 @@ const SPHERE_FRAGMENT = /* glsl */ `
     vec3 stopB = mix(cBlue, cLav, midWeight * 0.9);
 
     vec3 flowColor = mix(stopA, stopB, smoothstep(0.2, 0.8, n2));
-    // Rich obsidian core depth + saturated swirling iridescent bands
     float ndl = max(dot(N, normalize(vec3(0.45, 0.75, 0.6))), 0.0);
     vec3 coreColor = flowColor * (0.14 + 0.56 * ndl);
 
-    // Crisp specular glint + glowing Fresnel rim (bloom-ready edge only)
     vec3 H = normalize(normalize(vec3(0.4, 0.8, 0.65)) + V);
     float spec = pow(max(dot(N, H), 0.0), 64.0);
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.1);
@@ -221,7 +208,7 @@ const FILM_VIGNETTE_SHADER = {
   uniforms: {
     tDiffuse: { value: null },
     uTime: { value: 0 },
-    uGrain: { value: 0.032 },
+    uGrain: { value: 0.03 },
     uVignette: { value: 0.42 }
   },
   vertexShader: /* glsl */ `
@@ -257,6 +244,7 @@ export default function CanyonDescent() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const [loaderDone, setLoaderDone] = useState(false);
+  const [debugInfo, setDebugInfo] = useState(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -265,22 +253,23 @@ export default function CanyonDescent() {
     const stage = stageRef.current;
     if (!canvas || !stage) return undefined;
 
+    const showDebug =
+      process.env.NODE_ENV !== 'production' &&
+      new URLSearchParams(window.location.search).get('debug') === '1';
+
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = navigator.connection;
     const isReduced = () =>
       motionQuery.matches ||
       document.body.classList.contains('modern-motion-off');
 
-    // Never block content more than 1.6s even if WebGL is slow
     const loaderFailsafe = setTimeout(() => setLoaderDone(true), 1600);
-
-    if (motionQuery.matches) {
-      setLoaderDone(true);
-    }
+    if (motionQuery.matches) setLoaderDone(true);
 
     let disposed = false;
     let rafId = 0;
     let frameInFlight = false;
+    let activeBranch = 'initializing';
 
     const disposables = [];
     const removers = [];
@@ -290,11 +279,17 @@ export default function CanyonDescent() {
       removers.push(() => target?.removeEventListener?.(event, fn, opts));
     };
 
+    const publishDebug = (payload) => {
+      if (showDebug && !disposed) setDebugInfo(payload);
+    };
+
     const startAfterPaint = () => {
       requestAnimationFrame(() => {
         if (disposed) return;
         initThree().catch((err) => {
           console.warn('3D Canyon Descent fallback:', err);
+          activeBranch = 'css-fallback-error';
+          publishDebug({ scroll: 0, fps: 0, branch: activeBranch, frame: 0, calls: 0, tris: 0 });
           setLoaderDone(true);
         });
       });
@@ -309,6 +304,18 @@ export default function CanyonDescent() {
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         Boolean(connection?.saveData);
 
+      const testProbe = document.createElement('canvas');
+      const hasWebGl = Boolean(
+        testProbe.getContext('webgl2', { powerPreference: 'high-performance' }) ||
+        testProbe.getContext('webgl', { powerPreference: 'high-performance' })
+      );
+      if (!hasWebGl) {
+        activeBranch = 'css-fallback-no-webgl';
+        publishDebug({ scroll: 0, fps: 0, branch: activeBranch, frame: 0, calls: 0, tris: 0 });
+        setLoaderDone(true);
+        return;
+      }
+
       let renderer;
       try {
         renderer = new THREE.WebGLRenderer({
@@ -317,43 +324,49 @@ export default function CanyonDescent() {
           antialias: !isMobileOrLowPower,
           powerPreference: 'high-performance'
         });
-      } catch (e) {
+      } catch {
+        activeBranch = 'css-fallback-no-webgl';
+        publishDebug({ scroll: 0, fps: 0, branch: activeBranch, frame: 0, calls: 0, tris: 0 });
         setLoaderDone(true);
+        return;
+      }
+
+      if (disposed) {
+        renderer.dispose();
         return;
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, isMobileOrLowPower ? 1.5 : 2);
       renderer.setPixelRatio(dpr);
       renderer.setSize(window.innerWidth, window.innerHeight, false);
-      renderer.setClearColor(0x000000, 1);
+      renderer.setClearColor(0x050507, 1);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.08;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x000000);
-      scene.fog = new THREE.FogExp2(0x020204, 0.032);
+      scene.background = new THREE.Color(0x050507);
+      scene.fog = new THREE.FogExp2(0x050507, 0.028);
 
       const envRT = buildDimEnvironmentMap(THREE, renderer);
       scene.environment = envRT.texture;
       disposables.push(envRT);
 
-      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
-      camera.position.set(0, 0, 8.9);
+      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 120);
+      camera.position.set(0, 0, 9.0);
 
-      // Dim dramatic obsidian lighting so ridges catch crisp silver glints
-      const keyLight = new THREE.DirectionalLight(0xeef2ff, 1.35);
+      const keyLight = new THREE.DirectionalLight(0xeef2ff, 1.3);
       keyLight.position.set(4, 18, 8);
       scene.add(keyLight);
 
-      const rimLeft = new THREE.DirectionalLight(0xc9b8ff, 0.55);
+      const rimLeft = new THREE.DirectionalLight(0xc9b8ff, 0.52);
       rimLeft.position.set(-10, 4, 2);
       scene.add(rimLeft);
 
-      const rimRight = new THREE.DirectionalLight(0xdbeafe, 0.5);
+      const rimRight = new THREE.DirectionalLight(0xdbeafe, 0.48);
       rimRight.position.set(10, -6, 3);
       scene.add(rimRight);
 
-      // 1. Two Tall Canyon Walls (Ridged + Voronoi noise)
+      // 1. Two Tall Obsidian Canyon Walls (framing edges without crossing nav/center)
       const wallSegX = isMobileOrLowPower ? 28 : 72;
       const wallSegY = isMobileOrLowPower ? 64 : 168;
 
@@ -375,15 +388,15 @@ export default function CanyonDescent() {
 
       const leftWall = new THREE.Mesh(leftGeo, wallMat);
       leftWall.rotation.y = Math.PI / 2;
-      leftWall.position.set(-6.4, -36, -3.5);
+      leftWall.position.set(-7.4, -36, -4.0);
 
       const rightWall = new THREE.Mesh(rightGeo, wallMat);
       rightWall.rotation.y = -Math.PI / 2;
-      rightWall.position.set(6.4, -36, -3.5);
+      rightWall.position.set(7.4, -36, -4.0);
 
       scene.add(leftWall, rightWall);
 
-      // 2. Central Sphere Group (Parented to camera descent path)
+      // 2. Central Iridescent Sphere (Parented to camera descent)
       const sphereRig = new THREE.Group();
       scene.add(sphereRig);
 
@@ -413,8 +426,8 @@ export default function CanyonDescent() {
       ringMesh.rotation.set(1.18, 0.36, -0.35);
       sphereRig.add(ringMesh);
 
-      // 4. Finale: Instanced Low-Poly Obsidian Boulders & Glossy Reflective Floor (y = -72.8)
-      const floorY = -72.8;
+      // 4. Finale: Instanced Low-Poly Obsidian Boulders & Glossy Reflective Floor
+      const floorY = -72.2;
       const boulderCount = isMobileOrLowPower ? 10 : 28;
       const boulderGeo = buildBoulderGeometry(THREE);
       disposables.push(boulderGeo);
@@ -443,7 +456,11 @@ export default function CanyonDescent() {
 
       if (!isMobileOrLowPower) {
         const { Reflector } = await import('three/examples/jsm/objects/Reflector.js');
-        if (disposed) return;
+        if (disposed) {
+          disposables.forEach((d) => d?.dispose?.());
+          renderer.dispose();
+          return;
+        }
         reflectorFloor = new Reflector(floorGeo, {
           clipBias: 0.003,
           textureWidth: Math.floor(window.innerWidth * 0.35),
@@ -491,7 +508,12 @@ export default function CanyonDescent() {
             import('three/examples/jsm/postprocessing/ShaderPass.js'),
             import('three/examples/jsm/postprocessing/OutputPass.js')
           ]);
-        if (disposed) return;
+        if (disposed) {
+          disposables.forEach((d) => d?.dispose?.());
+          reflectorFloor?.getRenderTarget?.()?.dispose?.();
+          renderer.dispose();
+          return;
+        }
 
         composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
@@ -511,7 +533,6 @@ export default function CanyonDescent() {
         disposables.push(composer, bloomPass, filmPass);
       }
 
-      // Runtime State (Scrubbing, Parallax, Visibility & Calm AI Zone)
       const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
       let targetScroll = 0;
       let smoothScroll = 0;
@@ -519,10 +540,17 @@ export default function CanyonDescent() {
       let lastTime = 0;
       let canvasVisible = true;
       let contextLost = false;
+      let readyDispatched = false;
+      let debugFrameCounter = 0;
+      let fpsEstimate = 60;
 
       const computeScrollProgress = () => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        targetScroll = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+        if (typeof window.__canyonScrollTarget === 'number') {
+          targetScroll = window.__canyonScrollTarget;
+        } else {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          targetScroll = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+        }
       };
       computeScrollProgress();
 
@@ -537,9 +565,17 @@ export default function CanyonDescent() {
 
       const renderScene = (dt) => {
         const reduced = isReduced();
+        const isMobileWidth = window.innerWidth < 960;
+
+        activeBranch = reduced
+          ? 'reduced-motion-static'
+          : isMobileOrLowPower
+            ? 'webgl-mobile'
+            : 'webgl-desktop';
+
+        computeScrollProgress();
 
         if (!reduced) {
-          // ~1s exponential scroll damping for smooth canyon scrubbing
           const damp = 1 - Math.exp(-3.2 * Math.min(dt, 0.1));
           smoothScroll += (targetScroll - smoothScroll) * damp;
           pointer.x += (pointer.tx - pointer.x) * 0.05;
@@ -552,37 +588,38 @@ export default function CanyonDescent() {
         }
 
         const calm = aiCalmFactor();
-        const swayAmp = reduced ? 0 : 0.22 * calm;
+        const swayAmp = reduced ? 0 : 0.2 * calm;
+        const heroWeight = 1 - Math.min(1, smoothScroll / 0.12);
         const finaleBlend = Math.max(0, (smoothScroll - 0.86) / 0.14);
-        const camY = -smoothScroll * 70.4;
-        const camX = Math.sin(smoothScroll * Math.PI * 2.5) * swayAmp + pointer.x * 0.35 * calm;
-        const camZ = 8.9 - smoothScroll * 1.1;
+
+        const camY = -smoothScroll * 70.0;
+        const camX = Math.sin(smoothScroll * Math.PI * 2.5) * swayAmp + pointer.x * 0.3 * calm;
+        const camZ = 9.0 - smoothScroll * 1.1;
 
         camera.position.set(camX, camY, camZ);
         camera.lookAt(
           camX * 0.2,
-          camY - 0.16 - finaleBlend * 0.85 + pointer.y * 0.18 * calm,
+          camY - 0.12 - finaleBlend * 0.65 + pointer.y * 0.16 * calm,
           -0.2
         );
 
-        // Walls upward parallax slight offset relative to scroll
         leftWall.position.y = -36 + smoothScroll * 4.5;
         rightWall.position.y = -36 + smoothScroll * 4.5;
 
-        // Sphere centered along camera descent, hovering just above boulders at finale
+        // Keep Hero sphere clear of text: offset slightly right on desktop hero, elevated above text on mobile hero
+        const heroOffsetX = isMobileWidth ? 0 : heroWeight * 0.85;
+        const heroOffsetY = isMobileWidth ? heroWeight * 1.5 : heroWeight * 0.1;
         const floatY = reduced ? 0 : Math.sin(elapsed * 0.9) * 0.1;
-        const sphereY = camY - 0.1 - finaleBlend * 0.8 + floatY;
-        const sphereScale = 1.0 + smoothScroll * 0.14; // grows +14% over descent
+        const sphereY = camY + heroOffsetY + finaleBlend * 0.35 + floatY;
+        const baseScale = isMobileWidth ? 0.78 : 1.0;
+        const sphereScale = baseScale * (1.0 + smoothScroll * 0.14);
 
-        sphereRig.position.set(camX * 0.18, sphereY, -0.2);
+        sphereRig.position.set(camX * 0.18 + heroOffsetX, sphereY, -0.2);
         sphereRig.scale.setScalar(sphereScale);
         sphereMesh.rotation.y = reduced ? 0.3 : elapsed * 0.18;
         sphereMat.uniforms.uTime.value = elapsed;
         sphereMat.uniforms.uScroll.value = smoothScroll;
 
-        // Thin lavender ring trajectory:
-        // Hero: tilted around sphere. Early scroll (0..0.16): sweeps diagonally up & out of frame.
-        // Brief re-entry arcs mid-descent & finale.
         if (reduced) {
           ringMesh.position.set(0, 0, 0);
           ringMesh.rotation.set(1.18, 0.36, -0.35);
@@ -625,6 +662,19 @@ export default function CanyonDescent() {
         } else {
           renderer.render(scene, camera);
         }
+
+        if (showDebug && (debugFrameCounter % 10 === 0 || reduced)) {
+          if (dt > 0) fpsEstimate = Math.round(fpsEstimate * 0.85 + (1 / dt) * 0.15);
+          publishDebug({
+            scroll: smoothScroll.toFixed(3),
+            fps: reduced ? 0 : fpsEstimate,
+            branch: activeBranch,
+            frame: renderer.info.render.frame,
+            calls: renderer.info.render.calls,
+            tris: renderer.info.render.triangles
+          });
+        }
+        debugFrameCounter++;
       };
 
       const tick = (now) => {
@@ -640,6 +690,11 @@ export default function CanyonDescent() {
         stage.classList.add('is-webgl-live');
         setLoaderDone(true);
 
+        if (!readyDispatched) {
+          readyDispatched = true;
+          window.dispatchEvent(new CustomEvent('canyon:webgl-ready'));
+        }
+
         if (!isReduced()) {
           rafId = requestAnimationFrame(tick);
         } else {
@@ -650,10 +705,13 @@ export default function CanyonDescent() {
       const ensureLoop = () => {
         if (disposed || contextLost || !canvasVisible || document.hidden) return;
         if (isReduced()) {
-          // Draw single composed static frame and halt
           renderScene(0);
           stage.classList.add('is-webgl-live');
           setLoaderDone(true);
+          if (!readyDispatched) {
+            readyDispatched = true;
+            window.dispatchEvent(new CustomEvent('canyon:webgl-ready'));
+          }
           return;
         }
         if (!frameInFlight) {
@@ -722,10 +780,12 @@ export default function CanyonDescent() {
       bodyClassObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       removers.push(() => bodyClassObs.disconnect());
 
+      window.__canyonRenderer = renderer;
       ensureLoop();
 
       removers.push(() => {
         if (rafId) cancelAnimationFrame(rafId);
+        if (window.__canyonRenderer === renderer) delete window.__canyonRenderer;
         disposables.forEach((d) => d?.dispose?.());
         reflectorFloor?.getRenderTarget?.()?.dispose?.();
         renderer?.dispose?.();
@@ -750,6 +810,13 @@ export default function CanyonDescent() {
       <div className={`canyon-loader ${loaderDone ? 'is-done' : ''}`} aria-hidden="true">
         <span className="canyon-loader-pill">Descending</span>
       </div>
+      {debugInfo && (
+        <aside className="canyon-debug-hud" aria-label="3D Debug Overlay">
+          <div>branch: {debugInfo.branch}</div>
+          <div>scroll: {debugInfo.scroll} · fps: {debugInfo.fps}</div>
+          <div>frame: {debugInfo.frame} · calls: {debugInfo.calls} · tris: {debugInfo.tris}</div>
+        </aside>
+      )}
     </>
   );
 }

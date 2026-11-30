@@ -186,7 +186,8 @@
     const response = await fetch('/api/site-content', { cache: 'no-store' });
     if (!response.ok) return;
     const cms = await response.json();
-    document.documentElement.dataset.theme = cms.settings?.theme || 'charcoal-orange';
+    // Preserve unified obsidian-canyon theme tokens without legacy palette overrides.
+    document.documentElement.dataset.theme = 'obsidian-canyon';
 
     document.querySelectorAll('[data-cms]').forEach((element) => {
       const [page, key] = element.dataset.cms.split('.');
@@ -228,12 +229,15 @@
     document.querySelectorAll('[data-cms-collection="projects"]').forEach((container) => renderPortfolioProjects(container, collections.projects || []));
     document.querySelectorAll('[data-cms-collection="featured-projects"]').forEach((container) => renderFeaturedProjects(container, collections.projects || []));
     const fontSizes = cms.settings?.typography || {};
-    applyFontSizes(fontSizes);
-    let fontResizeTimer;
-    window.addEventListener('resize', () => {
-      window.clearTimeout(fontResizeTimer);
-      fontResizeTimer = window.setTimeout(() => applyFontSizes(fontSizes), 160);
-    }, { passive: true });
+    // Keep typography strictly aligned to CSS token scale; skip arbitrary inline pixel boosts when unified tokens are active.
+    if (!getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim()) {
+      applyFontSizes(fontSizes);
+      let fontResizeTimer;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(fontResizeTimer);
+        fontResizeTimer = window.setTimeout(() => applyFontSizes(fontSizes), 160);
+      }, { passive: true });
+    }
     window.dispatchEvent(new CustomEvent('portfolio:cms-ready', { detail: cms }));
   } catch {
     // Static page content remains available when the CMS endpoint is temporarily unavailable.

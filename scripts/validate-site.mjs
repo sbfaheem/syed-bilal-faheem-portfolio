@@ -24,14 +24,14 @@ for (const page of pages) {
   for (const marker of ['<title>', 'viewport', 'skip-link', 'script.js', 'menu-pill', 'site-menu-overlay', 'data-motion-toggle']) {
     if (!html.includes(marker)) throw new Error(`${page} is missing ${marker}`);
   }
-  if (!html.includes('<meta name="theme-color" content="#000000" />')) {
-    throw new Error(`${page} is missing pure-black theme color #000000.`);
+  if (!html.includes('<meta name="theme-color" content="#050507" />')) {
+    throw new Error(`${page} is missing pure-black theme color #050507.`);
   }
 }
 
 const stylesheet = await readFile(path.join(root, 'public/style.css'), 'utf8');
 for (const token of [
-  '--bg: #000000;',
+  '--bg: #050507;',
   '--bg-elevated: #050507;',
   '--text: #ffffff;',
   '--text-muted: rgba(255, 255, 255, 0.72);',

@@ -3,14 +3,15 @@
      DESIGN TOKENS — SINGLE SOURCE OF TRUTH
      ========================================================= */
   /* Backgrounds & Surfaces */
-  --bg: #000000;
+  --bg: #050507;
   --bg-elevated: #050507;
-  --surface-glass: rgba(5, 5, 7, 0.62);
+  --bg-transparent: transparent;
+  --surface-glass: rgba(5, 5, 7, 0.58);
   --surface-glass-hover: rgba(12, 12, 16, 0.78);
-  --surface-panel: rgba(5, 5, 7, 0.74);
-  --surface-overlay: rgba(0, 0, 0, 0.94);
-  --surface-subtle: rgba(255, 255, 255, 0.04);
-  --surface-subtle-hover: rgba(255, 255, 255, 0.09);
+  --surface-panel: rgba(5, 5, 7, 0.72);
+  --surface-overlay: rgba(5, 5, 7, 0.94);
+  --surface-subtle: rgba(255, 255, 255, 0.05);
+  --surface-subtle-hover: rgba(255, 255, 255, 0.11);
 
   /* Typography Colors (WCAG AA/AAA verified on #000 / #050507) */
   --text: #ffffff;
@@ -104,8 +105,9 @@
   --transition-base: 300ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-reveal: 700ms cubic-bezier(0.22, 1, 0.36, 1);
   --max-width: 1240px;
-  --half-col: min(500px, 42vw);
-  --lab-col: min(560px, 43vw);
+  --half-col: min(460px, 36vw);
+  --lab-col: min(500px, 39vw);
+  --cursor-size: 28px;
 }
 
 /* =========================================================
@@ -268,7 +270,7 @@ p {
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 700ms ease;
+  transition: opacity 260ms ease;
 }
 
 .canyon-stage.is-webgl-live canvas {
@@ -280,6 +282,55 @@ p {
   position: absolute;
   inset: 0;
   background: var(--vignette-overlay);
+  pointer-events: none;
+}
+
+/* Subtle Desktop Cursor Ring (hidden until first pointermove) */
+.canyon-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  margin-left: calc(var(--cursor-size) * -0.5);
+  margin-top: calc(var(--cursor-size) * -0.5);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+  z-index: 95;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity var(--transition-base), width var(--transition-base), height var(--transition-base), margin var(--transition-base), border-color var(--transition-base);
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canyon-cursor.is-active {
+    display: block;
+  }
+}
+
+.canyon-cursor.is-hover-interactive {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-color: var(--accent-lavender);
+}
+
+/* Non-production ?debug=1 HUD */
+.canyon-debug-hud {
+  position: fixed;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 140;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-panel);
+  color: var(--text);
+  font-size: var(--text-label);
+  line-height: var(--leading-body);
   pointer-events: none;
 }
 
@@ -617,15 +668,13 @@ main,
   flex-direction: column;
   justify-content: flex-end;
   position: relative;
+  background: var(--bg-transparent);
 }
 
 .hero-inner {
-  max-width: min(560px, 100%);
-  padding: var(--space-6);
-  border-radius: var(--radius-panel);
-  background: var(--surface-scrim);
-  backdrop-filter: var(--blur-glass);
-  border: 1px solid var(--border-subtle);
+  max-width: var(--half-col);
+  padding: 0;
+  background: var(--bg-transparent);
 }
 
 .hero-actions {
@@ -676,13 +725,14 @@ main,
 }
 
 .section-finale {
-  min-height: 85svh;
+  min-height: 92svh;
   justify-content: flex-end;
+  padding-bottom: var(--space-8);
 }
 
 .section-finale .section-frame {
-  width: min(540px, 100%);
-  margin: auto auto var(--space-8);
+  width: min(520px, 100%);
+  margin: auto auto 0;
   text-align: center;
   padding: clamp(24px, 3vw, 36px);
   border-radius: var(--radius-panel);
@@ -1791,6 +1841,14 @@ h2,
    RESPONSIVE & REDUCED MOTION SAFEGUARDS
    ========================================================= */
 @media (max-width: 959px) {
+  .hero-inner {
+    max-width: 100%;
+    padding: var(--space-4);
+    border-radius: var(--radius-panel);
+    background: var(--surface-scrim);
+    backdrop-filter: var(--blur-glass);
+  }
+
   .stats-grid,
   .v3-goals,
   .next-workflow,
@@ -1838,7 +1896,8 @@ h2,
     display: flex;
   }
 
-  .canyon-loader {
+  .canyon-loader,
+  .canyon-cursor.is-active {
     display: none;
   }
 
@@ -1867,4 +1926,8 @@ body.modern-motion-off .reveal.is-hidden-reveal {
 
 body.modern-motion-off .marquee-track.is-ready {
   animation: none;
+}
+
+body.modern-motion-off .canyon-cursor.is-active {
+  display: none;
 }

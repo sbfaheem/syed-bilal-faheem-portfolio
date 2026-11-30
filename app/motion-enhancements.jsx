@@ -26,11 +26,28 @@ export default function MotionEnhancements() {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lenis = null;
     let tickerFn = null;
+    let scrollTriggerInstance = null;
 
-    const setupLenis = () => {
+    const syncProgress = (progress) => {
+      window.__canyonScrollTarget = Math.max(0, Math.min(1, progress));
+    };
+
+    const setupScrollWiring = () => {
       const reduced =
         motionQuery.matches ||
         document.body.classList.contains('modern-motion-off');
+
+      if (!scrollTriggerInstance) {
+        scrollTriggerInstance = ScrollTrigger.create({
+          id: 'canyon-descent-driver',
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          onUpdate: (self) => syncProgress(self.progress)
+        });
+      }
+
       if (reduced) {
         if (lenis) {
           if (tickerFn) gsap.ticker.remove(tickerFn);
@@ -41,8 +58,8 @@ export default function MotionEnhancements() {
         }
         return;
       }
-      if (lenis) return;
 
+      if (lenis) return;
       try {
         lenis = new Lenis({
           duration: 1.15,
@@ -61,15 +78,22 @@ export default function MotionEnhancements() {
       }
     };
 
-    setupLenis();
+    setupScrollWiring();
     const cleanupPortfolio = initPortfolioScroll();
 
-    const onChange = () => setupLenis();
+    const refreshTriggers = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refreshTriggers);
+    window.addEventListener('canyon:webgl-ready', refreshTriggers);
+    window.addEventListener('portfolio:cms-ready', refreshTriggers);
+
+    const onChange = () => setupScrollWiring();
     motionQuery.addEventListener('change', onChange);
     const classObserver = new MutationObserver(onChange);
     classObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     return () => {
+      window.removeEventListener('canyon:webgl-ready', refreshTriggers);
+      window.removeEventListener('portfolio:cms-ready', refreshTriggers);
       motionQuery.removeEventListener('change', onChange);
       classObserver.disconnect();
       cleanupPortfolio?.();
@@ -78,6 +102,7 @@ export default function MotionEnhancements() {
         lenis.destroy();
         window.__lenis = null;
       }
+      scrollTriggerInstance?.kill();
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     };
   }, [pathname]);

@@ -56,6 +56,60 @@ export function initPortfolioScroll() {
     });
   }
 
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+
+  // Desktop custom cursor ring: hidden until first pointermove, never stuck in top-left
+  let cursorEl = null;
+  let cursorRaf = 0;
+  let cursorShown = false;
+  let cx = -999;
+  let cy = -999;
+  let tx = -999;
+  let ty = -999;
+
+  if (finePointer.matches && !isTouch) {
+    cursorEl = document.createElement('div');
+    cursorEl.className = 'canyon-cursor is-active';
+    cursorEl.setAttribute('aria-hidden', 'true');
+    document.body.append(cursorEl);
+
+    const tickCursor = () => {
+      cursorRaf = 0;
+      if (!cursorEl || lowMotion()) {
+        if (cursorEl) cursorEl.style.opacity = '0';
+        return;
+      }
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
+        cursorRaf = requestAnimationFrame(tickCursor);
+      }
+    };
+
+    listen(document, 'pointermove', (e) => {
+      if (e.pointerType === 'touch' || lowMotion() || !cursorEl) return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!cursorShown) {
+        cx = tx;
+        cy = ty;
+        cursorShown = true;
+      }
+      cursorEl.style.opacity = '1';
+      const hoverTarget = e.target instanceof Element
+        ? e.target.closest('a, button, .home-featured-card, .project-card, summary')
+        : null;
+      cursorEl.classList.toggle('is-hover-interactive', Boolean(hoverTarget));
+      if (!cursorRaf) cursorRaf = requestAnimationFrame(tickCursor);
+    }, { passive: true });
+
+    listen(document, 'pointerleave', () => {
+      if (cursorEl) cursorEl.style.opacity = '0';
+    });
+  }
+
   // Smooth anchor scrolling via Lenis when available
   const hashTarget = (hash) => {
     try {
@@ -135,6 +189,8 @@ export function initPortfolioScroll() {
   const destroy = () => {
     destroySpatial();
     destroyNextGeneration();
+    if (cursorRaf) cancelAnimationFrame(cursorRaf);
+    cursorEl?.remove();
     revealObserver?.disconnect();
     bodyObs.disconnect();
     showAll();
