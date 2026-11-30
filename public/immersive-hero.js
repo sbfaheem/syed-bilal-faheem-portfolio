@@ -1,7 +1,8 @@
 // Portfolio V7.0 — Immersive 3D WebGL Hero Engine
 // Powered by Three.js with custom GLSL liquid chrome shader, dual gyroscopic orbit rings,
 // reflective horizon grid, and atmospheric stardust constellation.
-// Zero layout shifts, pause-offscreen IntersectionObserver, full reduced-motion & saveData support.
+// Mathematically aligned to visual column; zero layout overflow, pause-offscreen IntersectionObserver,
+// full reduced-motion & saveData safeguards.
 
 import * as THREE from './three.module.js';
 
@@ -57,6 +58,40 @@ export function initImmersiveHero(main) {
     }
   };
 
+  // Computes the exact 3D world coordinates for the visual column
+  function getVisualCenter3D() {
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile || !hero) {
+      return { x: 0, y: isMobile ? 0.35 : 0.1, radius: isMobile ? 0.95 : 1.25 };
+    }
+
+    const visual = hero.querySelector('.v4-hero-visual') || hero.querySelector('.v4-energy');
+    if (!visual) {
+      return { x: 1.8, y: 0.1, radius: 1.25 };
+    }
+
+    const vRect = visual.getBoundingClientRect();
+    const hRect = hero.getBoundingClientRect();
+
+    if (!hRect.width || !hRect.height) {
+      return { x: 1.8, y: 0.1, radius: 1.25 };
+    }
+
+    // Normalized screen coordinates [-1, 1] for visual center
+    const normX = ((vRect.left + vRect.width * 0.5) / hRect.width) * 2 - 1;
+    const normY = 1 - ((vRect.top + vRect.height * 0.44) / hRect.height) * 2;
+
+    const vFov = (camera.fov * Math.PI) / 180;
+    const visibleH = 2 * Math.tan(vFov / 2) * camera.position.z;
+    const visibleW = visibleH * camera.aspect;
+
+    // Constrain so sphere stays cleanly on the right half, never covering hero text
+    const worldX = Math.max(0.9, Math.min((normX * visibleW) / 2, visibleW * 0.38));
+    const worldY = (normY * visibleH) / 2;
+
+    return { x: worldX, y: worldY, radius: 1.25 };
+  }
+
   function setup() {
     try {
       const isMobile = window.innerWidth <= 768;
@@ -80,17 +115,21 @@ export function initImmersiveHero(main) {
       // Scene & Camera
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-      camera.position.set(isMobile ? 0 : 0.65, 0.25, isMobile ? 5.8 : 5.1);
+      camera.position.set(0, 0.15, isMobile ? 5.8 : 5.4);
+
+      const center = getVisualCenter3D();
 
       // 1. Organic Liquid Chrome Sphere Shader
-      const sphereGeo = new THREE.IcosahedronGeometry(isMobile ? 1.05 : 1.35, isMobile ? 36 : 64);
+      // High subdivision for silky smooth curvature
+      const sphereGeo = new THREE.SphereGeometry(center.radius, isMobile ? 48 : 80, isMobile ? 48 : 80);
       const sphereMat = new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
-          uLightPos: { value: new THREE.Vector3(2.5, 3.5, 4.0) },
-          uColorA: { value: new THREE.Color(0xa855f7) }, // Electric violet
-          uColorB: { value: new THREE.Color(0x06b6d4) }, // Cyber cyan
-          uColorC: { value: new THREE.Color(0xf97316) }  // Solar accent
+          uLightPos: { value: new THREE.Vector3(3.0, 4.0, 4.0) },
+          uLightPos2: { value: new THREE.Vector3(-3.0, -2.0, 2.5) },
+          uColorViolet: { value: new THREE.Color(0xa855f7) }, // Electric violet
+          uColorCyan: { value: new THREE.Color(0x38bdf8) },   // Cyber cyan
+          uColorOrange: { value: new THREE.Color(0xf97316) }  // Vibrant orange
         },
         vertexShader: `
           uniform float uTime;
@@ -100,10 +139,11 @@ export function initImmersiveHero(main) {
 
           void main() {
             vNormal = normalize(normalMatrix * normal);
-            // Simplex-harmonic organic liquid displacement
-            float wave1 = sin(position.x * 3.2 + uTime * 1.6) * cos(position.y * 3.0 + uTime * 1.3) * sin(position.z * 3.1 + uTime * 1.4);
-            float wave2 = sin(position.y * 6.5 + uTime * 2.2) * 0.35;
-            float disp = (wave1 + wave2) * 0.13;
+            // Subtle, silky fluid ripples (mercury liquid chrome)
+            float wave1 = sin(position.x * 2.8 + uTime * 1.8) * cos(position.y * 2.6 + uTime * 1.4);
+            float wave2 = sin(position.z * 3.2 + uTime * 1.6) * 0.45;
+            float wave3 = sin((position.x + position.y + position.z) * 4.2 + uTime * 2.2) * 0.25;
+            float disp = (wave1 + wave2 + wave3) * 0.042;
             vec3 displaced = position + normal * disp;
 
             vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
@@ -115,9 +155,10 @@ export function initImmersiveHero(main) {
         fragmentShader: `
           uniform float uTime;
           uniform vec3 uLightPos;
-          uniform vec3 uColorA;
-          uniform vec3 uColorB;
-          uniform vec3 uColorC;
+          uniform vec3 uLightPos2;
+          uniform vec3 uColorViolet;
+          uniform vec3 uColorCyan;
+          uniform vec3 uColorOrange;
           varying vec3 vNormal;
           varying vec3 vViewDir;
           varying vec3 vWorldPosition;
@@ -125,21 +166,32 @@ export function initImmersiveHero(main) {
           void main() {
             vec3 n = normalize(vNormal);
             vec3 v = normalize(vViewDir);
-            vec3 l = normalize(uLightPos - vWorldPosition);
 
-            // Metallic obsidian base with iridescent reflection
-            float fresnel = pow(1.0 - max(0.0, dot(n, v)), 2.6);
-            float diff = max(0.0, dot(n, l));
-            vec3 r = reflect(-l, n);
-            float spec = pow(max(0.0, dot(r, v)), 42.0);
+            // Light sources
+            vec3 l1 = normalize(uLightPos - vWorldPosition);
+            vec3 l2 = normalize(uLightPos2 - vWorldPosition);
 
-            // Shifting iridescent color spectrum
-            float band = sin(dot(n, vec3(2.5, 4.0, 3.2)) + uTime * 0.9) * 0.5 + 0.5;
-            vec3 irid = mix(uColorA, uColorB, band);
-            irid = mix(irid, uColorC, pow(band, 4.0) * 0.4);
+            // Diffuse & Specular highlights
+            float diff1 = max(0.0, dot(n, l1));
+            float diff2 = max(0.0, dot(n, l2));
 
-            vec3 baseCol = vec3(0.035, 0.02, 0.065);
-            vec3 col = baseCol + irid * (fresnel * 1.3 + diff * 0.35) + vec3(1.0, 0.92, 1.0) * spec * 1.5;
+            vec3 r1 = reflect(-l1, n);
+            vec3 r2 = reflect(-l2, n);
+            float spec1 = pow(max(0.0, dot(r1, v)), 32.0);
+            float spec2 = pow(max(0.0, dot(r2, v)), 24.0);
+
+            // Dynamic Chromatic Fresnel rim glow
+            float fresnel = pow(1.0 - max(0.0, dot(n, v)), 2.5);
+            float colorBand = sin(dot(n, vec3(2.2, 3.8, 2.9)) + uTime * 0.85) * 0.5 + 0.5;
+
+            vec3 rimColor = mix(uColorOrange, uColorCyan, colorBand);
+            rimColor = mix(rimColor, uColorViolet, fresnel * 0.8);
+
+            // Liquid chrome metallic base with studio depth
+            vec3 baseChrome = mix(vec3(0.065, 0.045, 0.10), vec3(0.18, 0.12, 0.25), fresnel * 0.6);
+            vec3 studioSheen = vec3(0.95, 0.92, 1.0) * (spec1 * 0.85 + spec2 * 0.35);
+
+            vec3 col = baseChrome + rimColor * (fresnel * 1.45 + diff1 * 0.25 + diff2 * 0.15) + studioSheen;
             gl_FragColor = vec4(col, 0.98);
           }
         `,
@@ -147,46 +199,53 @@ export function initImmersiveHero(main) {
       });
 
       liquidSphere = new THREE.Mesh(sphereGeo, sphereMat);
-      liquidSphere.position.set(isMobile ? 0 : 1.25, isMobile ? 0.4 : 0.15, 0);
+      liquidSphere.position.set(center.x, center.y, 0);
       scene.add(liquidSphere);
 
-      // 2. Dual Concentric Gyroscopic Rings
+      // 2. Dual Concentric Gyroscopic Rings (Aesthetically tilted to frame the sphere)
       const ringMat1 = new THREE.MeshBasicMaterial({
-        color: 0xc084fc,
+        color: 0x38bdf8, // Cyber cyan
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.78,
         wireframe: false
       });
       const ringMat2 = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
+        color: 0xc084fc, // Electric violet
         transparent: true,
-        opacity: 0.74,
+        opacity: 0.72,
         wireframe: false
       });
 
-      const ringGeo1 = new THREE.TorusGeometry(isMobile ? 1.6 : 2.15, 0.024, 24, 100);
-      const ringGeo2 = new THREE.TorusGeometry(isMobile ? 1.35 : 1.8, 0.02, 24, 100);
+      const rOuter = center.radius * 1.65;
+      const rInner = center.radius * 1.35;
+
+      const ringGeo1 = new THREE.TorusGeometry(rOuter, 0.02, 24, 100);
+      const ringGeo2 = new THREE.TorusGeometry(rInner, 0.018, 24, 100);
 
       outerRing = new THREE.Mesh(ringGeo1, ringMat1);
       innerRing = new THREE.Mesh(ringGeo2, ringMat2);
 
-      outerRing.position.copy(liquidSphere.position);
-      innerRing.position.copy(liquidSphere.position);
+      outerRing.position.set(center.x, center.y, 0);
+      innerRing.position.set(center.x, center.y, 0);
+
+      // Initial pleasing tilt angles
+      outerRing.rotation.set(0.72, 0.3, 0);
+      innerRing.rotation.set(-0.65, -0.4, 0.5);
 
       scene.add(outerRing);
       scene.add(innerRing);
 
-      // Satellites orbiting the rings
-      const satGeo = new THREE.SphereGeometry(0.06, 16, 16);
+      // Orbiting Satellites
+      const satGeo = new THREE.SphereGeometry(0.055, 16, 16);
       sat1 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-      sat2 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
-      sat3 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+      sat2 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      sat3 = new THREE.Mesh(satGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
       scene.add(sat1);
       scene.add(sat2);
       scene.add(sat3);
 
       // 3. Infinite Reflective Horizon Ground Grid
-      const gridGeo = new THREE.PlaneGeometry(90, 90, isMobile ? 35 : 60, isMobile ? 35 : 60);
+      const gridGeo = new THREE.PlaneGeometry(80, 80, isMobile ? 32 : 50, isMobile ? 32 : 50);
       const gridMat = new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
@@ -211,20 +270,18 @@ export function initImmersiveHero(main) {
             float line = 1.0 - min(min(grid.x, grid.y), 1.0);
 
             // Distance fog fade
-            float dist = length(vWorldPos.xz - vec2(0.65, 0.0));
-            float fade = exp(-dist * 0.11);
+            float dist = length(vWorldPos.xz - vec2(uSpherePos.x, 0.0));
+            float fade = exp(-dist * 0.12);
 
-            // Shimmer pulses moving toward viewer
-            float pulse = sin(vWorldPos.z * 1.8 - uTime * 2.2) * 0.5 + 0.5;
-
-            // Orb reflection pool on ground
+            // Subtle shimmer waves
+            float pulse = sin(vWorldPos.z * 1.6 - uTime * 1.8) * 0.5 + 0.5;
             float reflDist = length(vWorldPos.xz - uSpherePos.xz);
-            float refl = exp(-reflDist * 0.95) * 0.75;
+            float refl = exp(-reflDist * 1.1) * 0.65;
 
             vec3 gridColor = mix(vec3(0.55, 0.25, 0.95), vec3(0.2, 0.75, 1.0), pulse);
-            vec3 col = gridColor * line * 0.45 * fade + vec3(0.6, 0.3, 0.9) * refl * fade;
+            vec3 col = gridColor * line * 0.4 * fade + vec3(0.65, 0.35, 0.95) * refl * fade;
 
-            gl_FragColor = vec4(col, fade * (line * 0.6 + refl * 0.8));
+            gl_FragColor = vec4(col, fade * (line * 0.55 + refl * 0.75));
           }
         `,
         transparent: true,
@@ -237,19 +294,19 @@ export function initImmersiveHero(main) {
       scene.add(gridMesh);
 
       // 4. Atmospheric Stardust Constellation
-      const starCount = isMobile ? 120 : 280;
+      const starCount = isMobile ? 100 : 220;
       const starGeo = new THREE.BufferGeometry();
       const starPositions = new Float32Array(starCount * 3);
       const starColors = new Float32Array(starCount * 3);
 
       for (let i = 0; i < starCount; i++) {
-        starPositions[i * 3] = (Math.random() - 0.5) * 16 + (isMobile ? 0 : 0.6);
+        starPositions[i * 3] = (Math.random() - 0.5) * 16 + (isMobile ? 0 : center.x);
         starPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
         starPositions[i * 3 + 2] = (Math.random() - 0.5) * 10;
 
         const isViolet = Math.random() > 0.4;
-        starColors[i * 3] = isViolet ? 0.78 : 0.22;
-        starColors[i * 3 + 1] = isViolet ? 0.45 : 0.78;
+        starColors[i * 3] = isViolet ? 0.75 : 0.22;
+        starColors[i * 3 + 1] = isViolet ? 0.45 : 0.75;
         starColors[i * 3 + 2] = 1.0;
       }
 
@@ -257,10 +314,10 @@ export function initImmersiveHero(main) {
       starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
 
       const starMat = new THREE.PointsMaterial({
-        size: isMobile ? 0.055 : 0.075,
+        size: isMobile ? 0.05 : 0.065,
         vertexColors: true,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.75,
         depthWrite: false
       });
 
@@ -289,6 +346,16 @@ export function initImmersiveHero(main) {
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+
+    // Re-align objects to visual column on resize
+    const center = getVisualCenter3D();
+    if (liquidSphere) liquidSphere.position.set(center.x, center.y, 0);
+    if (outerRing) outerRing.position.set(center.x, center.y, 0);
+    if (innerRing) innerRing.position.set(center.x, center.y, 0);
+    if (gridMesh) {
+      gridMesh.position.y = isMobile ? -1.8 : -1.65;
+      gridMesh.material.uniforms.uSpherePos.value.set(center.x, center.y, 0);
+    }
   }
 
   function draw(now) {
@@ -309,8 +376,8 @@ export function initImmersiveHero(main) {
     last = now;
 
     // Smooth cursor interpolation
-    uPointer.x += (uPointer.tx - uPointer.x) * 0.065;
-    uPointer.y += (uPointer.ty - uPointer.y) * 0.065;
+    uPointer.x += (uPointer.tx - uPointer.x) * 0.06;
+    uPointer.y += (uPointer.ty - uPointer.y) * 0.06;
 
     // Smooth scroll interpolation
     const rect = hero.getBoundingClientRect();
@@ -318,36 +385,49 @@ export function initImmersiveHero(main) {
     uScroll += (currentScroll - uScroll) * 0.08;
 
     const isMobile = window.innerWidth <= 768;
+    const center = getVisualCenter3D();
 
-    // Animate Liquid Sphere
+    // Dynamically track visual column position
     if (liquidSphere) {
+      liquidSphere.position.x += (center.x - liquidSphere.position.x) * 0.08;
+      liquidSphere.position.y += (center.y - liquidSphere.position.y) * 0.08;
+
       liquidSphere.material.uniforms.uTime.value = elapsed;
       liquidSphere.material.uniforms.uLightPos.value.set(
-        2.5 + uPointer.x * 2.0,
-        3.5 + uPointer.y * 2.0,
-        4.0 - uScroll * 2.0
+        center.x + 2.5 + uPointer.x * 1.5,
+        center.y + 3.0 + uPointer.y * 1.5,
+        4.0 - uScroll * 1.5
       );
-      liquidSphere.rotation.y = elapsed * 0.2 + uPointer.x * 0.4;
-      liquidSphere.rotation.x = uPointer.y * 0.3;
+      liquidSphere.material.uniforms.uLightPos2.value.set(
+        center.x - 2.5 - uPointer.x * 1.2,
+        center.y - 2.0 - uPointer.y * 1.2,
+        2.5
+      );
+      liquidSphere.rotation.y = elapsed * 0.18 + uPointer.x * 0.35;
+      liquidSphere.rotation.x = uPointer.y * 0.25;
     }
 
-    // Animate Gyroscopic Rings
-    if (outerRing && innerRing) {
-      outerRing.rotation.x = elapsed * 0.42;
-      outerRing.rotation.y = elapsed * 0.58 + uPointer.x * 0.3;
-      outerRing.rotation.z = Math.sin(elapsed * 0.3) * 0.35;
+    // Animate Gyroscopic Rings gracefully around the sphere
+    if (outerRing && innerRing && liquidSphere) {
+      outerRing.position.copy(liquidSphere.position);
+      innerRing.position.copy(liquidSphere.position);
 
-      innerRing.rotation.x = -elapsed * 0.51 + 0.7;
-      innerRing.rotation.y = -elapsed * 0.4 + uPointer.y * 0.3;
-      innerRing.rotation.z = Math.cos(elapsed * 0.38) * 0.45;
+      // Elegant framed rotation (avoids perpendicular screen cuts)
+      outerRing.rotation.y = elapsed * 0.35 + uPointer.x * 0.25;
+      outerRing.rotation.x = 0.72 + Math.sin(elapsed * 0.25) * 0.15;
+      outerRing.rotation.z = Math.cos(elapsed * 0.2) * 0.2;
+
+      innerRing.rotation.y = -elapsed * 0.28 + uPointer.y * 0.2;
+      innerRing.rotation.x = -0.65 + Math.cos(elapsed * 0.3) * 0.12;
+      innerRing.rotation.z = 0.5 + Math.sin(elapsed * 0.25) * 0.15;
 
       // Orbiting Satellites
-      const rOuter = isMobile ? 1.6 : 2.15;
-      const rInner = isMobile ? 1.35 : 1.8;
       const basePos = liquidSphere.position;
+      const rOuter = center.radius * 1.65;
+      const rInner = center.radius * 1.35;
 
       if (sat1) {
-        const a1 = elapsed * 0.9;
+        const a1 = elapsed * 0.75;
         sat1.position.set(
           basePos.x + Math.cos(a1) * rOuter,
           basePos.y + Math.sin(a1) * Math.cos(outerRing.rotation.x) * rOuter,
@@ -355,7 +435,7 @@ export function initImmersiveHero(main) {
         );
       }
       if (sat2) {
-        const a2 = elapsed * 1.1 + Math.PI;
+        const a2 = elapsed * 0.95 + Math.PI;
         sat2.position.set(
           basePos.x + Math.cos(a2) * rOuter,
           basePos.y + Math.sin(a2) * Math.cos(outerRing.rotation.x) * rOuter,
@@ -363,7 +443,7 @@ export function initImmersiveHero(main) {
         );
       }
       if (sat3) {
-        const a3 = -elapsed * 1.3;
+        const a3 = -elapsed * 1.1;
         sat3.position.set(
           basePos.x + Math.sin(a3) * Math.sin(innerRing.rotation.y) * rInner,
           basePos.y + Math.sin(a3) * Math.cos(innerRing.rotation.y) * rInner,
@@ -372,26 +452,29 @@ export function initImmersiveHero(main) {
       }
     }
 
-    // Animate Reflective Horizon Grid
+    // Animate Horizon Grid
     if (gridMesh) {
       gridMesh.material.uniforms.uTime.value = elapsed;
+      if (liquidSphere) {
+        gridMesh.material.uniforms.uSpherePos.value.copy(liquidSphere.position);
+      }
     }
 
     // Animate Star Field
     if (starField) {
-      starField.rotation.y = elapsed * 0.025 + uPointer.x * 0.05;
-      starField.rotation.x = uPointer.y * 0.04;
+      starField.rotation.y = elapsed * 0.02 + uPointer.x * 0.03;
+      starField.rotation.x = uPointer.y * 0.025;
     }
 
-    // Camera inertia damping & scroll zoom
-    const targetCamX = (isMobile ? 0 : 0.65) + uPointer.x * 0.45;
-    const targetCamY = (isMobile ? 0.25 : 0.2) + uPointer.y * 0.35 - uScroll * 0.45;
-    const targetCamZ = (isMobile ? 5.8 : 5.1) - uScroll * 1.2;
+    // Camera inertia damping & subtle depth zoom
+    const targetCamX = uPointer.x * 0.3;
+    const targetCamY = 0.15 + uPointer.y * 0.25 - uScroll * 0.35;
+    const targetCamZ = (isMobile ? 5.8 : 5.4) - uScroll * 0.8;
 
-    camera.position.x += (targetCamX - camera.position.x) * 0.06;
-    camera.position.y += (targetCamY - camera.position.y) * 0.06;
-    camera.position.z += (targetCamZ - camera.position.z) * 0.06;
-    camera.lookAt(isMobile ? 0 : 0.7, -0.1 - uScroll * 0.2, 0);
+    camera.position.x += (targetCamX - camera.position.x) * 0.055;
+    camera.position.y += (targetCamY - camera.position.y) * 0.055;
+    camera.position.z += (targetCamZ - camera.position.z) * 0.055;
+    camera.lookAt(center.x * 0.6, center.y * 0.5, 0);
 
     renderer.render(scene, camera);
 

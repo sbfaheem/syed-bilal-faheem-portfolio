@@ -106,9 +106,10 @@ export function initChapterMotion(root = document) {
     // 1. Holographic Pedestal / Ambient Reflection Pool
     const cx = w * 0.5;
     const cy = h * 0.5 + bounce * 0.4;
+    const primaryColor = s.geometry.faces[0]?.c || s.geometry.lines[0]?.c || '#38bdf8';
     const floorGrad = ctx.createRadialGradient(cx, h * 0.82, 4, cx, h * 0.82, Math.min(w * 0.45, 160));
-    floorGrad.addColorStop(0, 'rgba(168, 85, 247, 0.22)');
-    floorGrad.addColorStop(0.4, 'rgba(56, 189, 248, 0.12)');
+    floorGrad.addColorStop(0, primaryColor + '38');
+    floorGrad.addColorStop(0.5, primaryColor + '12');
     floorGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = floorGrad;
     ctx.beginPath();
