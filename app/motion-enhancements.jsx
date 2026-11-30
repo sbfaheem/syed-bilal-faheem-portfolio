@@ -27,15 +27,106 @@ export default function MotionEnhancements() {
     let lenis = null;
     let tickerFn = null;
     let scrollTriggerInstance = null;
+    const beatTriggers = [];
 
     const syncProgress = (progress) => {
       window.__canyonScrollTarget = Math.max(0, Math.min(1, progress));
+      window.dispatchEvent(new CustomEvent('canyon:scroll-progress'));
+    };
+
+    const killBeats = () => {
+      while (beatTriggers.length) {
+        beatTriggers.pop()?.kill();
+      }
+    };
+
+    const setupBeats = (reduced) => {
+      killBeats();
+      const sections = [...document.querySelectorAll('main .section-shell')];
+      sections.forEach((section) => {
+        const title = section.querySelector('.beat-title');
+        const body = section.querySelector('.beat-body');
+        const targets = [title, body].filter(Boolean);
+        if (!targets.length) return;
+
+        // Above-the-fold Hero or reduced motion stays crisp & visible immediately
+        if (reduced || section.id === 'hero') {
+          gsap.set(targets, { opacity: 1, y: 0, filter: 'blur(0px)', clearProps: 'transform,filter' });
+          return;
+        }
+
+        const rect = section.getBoundingClientRect();
+        const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.08;
+        if (!inView && rect.top >= window.innerHeight * 0.9) {
+          gsap.set(targets, { opacity: 0, y: 24, filter: 'blur(6px)' });
+        } else {
+          gsap.set(targets, { opacity: 1, y: 0, filter: 'blur(0px)' });
+        }
+
+        const st = ScrollTrigger.create({
+          trigger: section,
+          start: 'top 88%',
+          end: 'bottom 8%',
+          onEnter: () => {
+            gsap.fromTo(
+              targets,
+              { opacity: 0, y: 24, filter: 'blur(6px)' },
+              {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.9,
+                ease: 'power3.out',
+                stagger: 0.08,
+                overwrite: true
+              }
+            );
+          },
+          onEnterBack: () => {
+            gsap.fromTo(
+              targets,
+              { opacity: 0.2, y: -16, filter: 'blur(4px)' },
+              {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.75,
+                ease: 'power3.out',
+                stagger: 0.08,
+                overwrite: true
+              }
+            );
+          },
+          onLeave: () => {
+            gsap.to(targets, {
+              opacity: 0.14,
+              y: -18,
+              filter: 'blur(4px)',
+              duration: 0.45,
+              ease: 'power2.in',
+              overwrite: true
+            });
+          },
+          onLeaveBack: () => {
+            gsap.to(targets, {
+              opacity: 0,
+              y: 24,
+              filter: 'blur(6px)',
+              duration: 0.45,
+              ease: 'power2.in',
+              overwrite: true
+            });
+          }
+        });
+
+        beatTriggers.push(st);
+      });
     };
 
     const setupScrollWiring = () => {
-      const reduced =
-        motionQuery.matches ||
-        document.body.classList.contains('modern-motion-off');
+      const paused = document.body.classList.contains('modern-motion-off');
+      const reduced = motionQuery.matches || paused;
+      window.dispatchEvent(new CustomEvent('canyon:motion-toggle', { detail: { paused: reduced } }));
 
       if (!scrollTriggerInstance) {
         scrollTriggerInstance = ScrollTrigger.create({
@@ -43,10 +134,12 @@ export default function MotionEnhancements() {
           trigger: document.documentElement,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true,
+          scrub: 1,
           onUpdate: (self) => syncProgress(self.progress)
         });
       }
+
+      setupBeats(reduced);
 
       if (reduced) {
         if (lenis) {
@@ -62,8 +155,8 @@ export default function MotionEnhancements() {
       if (lenis) return;
       try {
         lenis = new Lenis({
-          duration: 1.15,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          lerp: 0.085,
+          wheelMultiplier: 0.9,
           smoothWheel: true,
           touchMultiplier: 1.2
         });
@@ -81,7 +174,9 @@ export default function MotionEnhancements() {
     setupScrollWiring();
     const cleanupPortfolio = initPortfolioScroll();
 
-    const refreshTriggers = () => ScrollTrigger.refresh();
+    const refreshTriggers = () => {
+      ScrollTrigger.refresh();
+    };
     document.fonts?.ready.then(refreshTriggers);
     window.addEventListener('canyon:webgl-ready', refreshTriggers);
     window.addEventListener('portfolio:cms-ready', refreshTriggers);
@@ -97,6 +192,7 @@ export default function MotionEnhancements() {
       motionQuery.removeEventListener('change', onChange);
       classObserver.disconnect();
       cleanupPortfolio?.();
+      killBeats();
       if (tickerFn) gsap.ticker.remove(tickerFn);
       if (lenis) {
         lenis.destroy();

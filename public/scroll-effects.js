@@ -149,8 +149,10 @@ export function initPortfolioScroll() {
     }
   });
 
-  // Soft Reveal Observer (enters from below with mask/blur-in, calm under reduced motion)
-  const reveals = [...document.querySelectorAll('.reveal')];
+  // Soft Reveal Observer (enters from below with mask/blur-in; GSAP handles .beat-title / .beat-body beats)
+  const reveals = [...document.querySelectorAll('.reveal')].filter(
+    (el) => !el.classList.contains('beat-title') && !el.closest('.beat-title, .beat-body')
+  );
   let revealObserver = null;
 
   const showAll = () => {
