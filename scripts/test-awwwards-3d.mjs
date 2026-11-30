@@ -11,7 +11,7 @@ async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function waitForHttp(url, maxRetries = 25) {
+async function waitForHttp(url, maxRetries = 50) {
   for (let i = 0; i < maxRetries; i++) {
     try {
       const res = await fetch(url);
@@ -87,6 +87,8 @@ async function run() {
     const userDataDir = path.join(process.cwd(), '.chrome-test-profile-' + Date.now());
     chromeProcess = spawn(CHROME_PATH, [
       '--headless=new',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
       `--remote-debugging-port=${CDP_PORT}`,
       `--user-data-dir=${userDataDir}`,
       '--no-first-run',
@@ -260,6 +262,26 @@ async function run() {
       await cdp.screenshot(outPath);
       console.log(`✓ Captured ${vp.name} -> ${outPath}`);
     }
+
+    // Scroll to #solutions and capture
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1440,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
+    await cdp.eval(`document.querySelector('#solutions')?.scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await sleep(800);
+    const solutionsShot = path.join(ARTIFACT_DIR, 'v7-solutions-explorer.png');
+    await cdp.screenshot(solutionsShot);
+    console.log(`✓ Captured solutions explorer -> ${solutionsShot}`);
+
+    // Scroll to #about and capture
+    await cdp.eval(`document.querySelector('#about')?.scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await sleep(800);
+    const aboutShot = path.join(ARTIFACT_DIR, 'v7-about-section.png');
+    await cdp.screenshot(aboutShot);
+    console.log(`✓ Captured about section -> ${aboutShot}`);
 
     console.log('ALL TESTS COMPLETED SUCCESSFULLY!');
   } finally {

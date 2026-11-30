@@ -175,21 +175,21 @@ export function initChapterMotion(root = document) {
         ctx.globalAlpha = 0.94;
         ctx.fill();
 
-        // Glowing edge accent
-        ctx.shadowColor = '#c084fc';
-        ctx.shadowBlur = 6;
-        ctx.strokeStyle = '#f3e8ff';
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = 0.9;
+        // Glowing edge accent matching domain palette
+        ctx.shadowColor = primaryColor;
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = shape.fill || '#ffffff';
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.shadowBlur = 0;
       } else {
-        // Glowing wireframe contour
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 8;
+        // Glowing wireframe contour matching domain palette
+        ctx.shadowColor = shape.fill || primaryColor;
+        ctx.shadowBlur = 10;
         ctx.strokeStyle = shape.fill;
-        ctx.globalAlpha = 0.85;
-        ctx.lineWidth = 1.35;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.shadowBlur = 0;
       }

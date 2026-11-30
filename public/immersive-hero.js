@@ -86,10 +86,10 @@ export function initImmersiveHero(main) {
     const visibleW = visibleH * camera.aspect;
 
     // Constrain so sphere stays cleanly on the right half, never covering hero text
-    const worldX = Math.max(0.9, Math.min((normX * visibleW) / 2, visibleW * 0.38));
+    const worldX = Math.max(1.0, Math.min((normX * visibleW) / 2, visibleW * 0.35));
     const worldY = (normY * visibleH) / 2;
 
-    return { x: worldX, y: worldY, radius: 1.25 };
+    return { x: worldX, y: worldY, radius: isMobile ? 0.88 : 1.15 };
   }
 
   function setup() {
@@ -121,7 +121,7 @@ export function initImmersiveHero(main) {
 
       // 1. Organic Liquid Chrome Sphere Shader
       // High subdivision for silky smooth curvature
-      const sphereGeo = new THREE.SphereGeometry(center.radius, isMobile ? 48 : 80, isMobile ? 48 : 80);
+      const sphereGeo = new THREE.SphereGeometry(center.radius, isMobile ? 54 : 96, isMobile ? 54 : 96);
       const sphereMat = new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
@@ -136,14 +136,14 @@ export function initImmersiveHero(main) {
           varying vec3 vNormal;
           varying vec3 vViewDir;
           varying vec3 vWorldPosition;
+          varying vec3 vModelPosition;
 
           void main() {
             vNormal = normalize(normalMatrix * normal);
-            // Subtle, silky fluid ripples (mercury liquid chrome)
-            float wave1 = sin(position.x * 2.8 + uTime * 1.8) * cos(position.y * 2.6 + uTime * 1.4);
-            float wave2 = sin(position.z * 3.2 + uTime * 1.6) * 0.45;
-            float wave3 = sin((position.x + position.y + position.z) * 4.2 + uTime * 2.2) * 0.25;
-            float disp = (wave1 + wave2 + wave3) * 0.042;
+            vModelPosition = position;
+            // High-precision silky surface tension (perfect sphere silhouette, no oblong egg deformation)
+            float wave = sin(position.x * 3.5 + uTime * 1.5) * cos(position.y * 3.2 + uTime * 1.2) * sin(position.z * 3.0 + uTime);
+            float disp = wave * 0.012;
             vec3 displaced = position + normal * disp;
 
             vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
@@ -162,36 +162,42 @@ export function initImmersiveHero(main) {
           varying vec3 vNormal;
           varying vec3 vViewDir;
           varying vec3 vWorldPosition;
+          varying vec3 vModelPosition;
 
           void main() {
             vec3 n = normalize(vNormal);
             vec3 v = normalize(vViewDir);
 
-            // Light sources
+            // Procedural liquid ripple perturbation on normal for realistic reflections
+            float rip1 = sin(vModelPosition.x * 5.5 + uTime * 1.8) * cos(vModelPosition.y * 5.0 + uTime * 1.4);
+            float rip2 = cos(vModelPosition.z * 4.8 - uTime * 1.6) * 0.45;
+            vec3 pertN = normalize(n + vec3(rip1, rip2, rip1 * 0.4) * 0.07);
+
+            // Studio Key & Fill Lights
             vec3 l1 = normalize(uLightPos - vWorldPosition);
             vec3 l2 = normalize(uLightPos2 - vWorldPosition);
 
-            // Diffuse & Specular highlights
-            float diff1 = max(0.0, dot(n, l1));
-            float diff2 = max(0.0, dot(n, l2));
+            float diff1 = max(0.0, dot(pertN, l1));
+            float diff2 = max(0.0, dot(pertN, l2));
 
-            vec3 r1 = reflect(-l1, n);
-            vec3 r2 = reflect(-l2, n);
-            float spec1 = pow(max(0.0, dot(r1, v)), 32.0);
-            float spec2 = pow(max(0.0, dot(r2, v)), 24.0);
+            vec3 r1 = reflect(-l1, pertN);
+            vec3 r2 = reflect(-l2, pertN);
+            float spec1 = pow(max(0.0, dot(r1, v)), 44.0);
+            float spec2 = pow(max(0.0, dot(r2, v)), 28.0);
 
-            // Dynamic Chromatic Fresnel rim glow
-            float fresnel = pow(1.0 - max(0.0, dot(n, v)), 2.5);
-            float colorBand = sin(dot(n, vec3(2.2, 3.8, 2.9)) + uTime * 0.85) * 0.5 + 0.5;
+            // Dual-layer Chromatic Fresnel
+            float fresnel = pow(1.0 - max(0.0, dot(n, v)), 2.8);
+            float rimBand = sin(dot(n, vec3(1.8, 2.5, 2.0)) + uTime * 0.8) * 0.5 + 0.5;
 
-            vec3 rimColor = mix(uColorOrange, uColorCyan, colorBand);
-            rimColor = mix(rimColor, uColorViolet, fresnel * 0.8);
+            vec3 rimColor = mix(uColorCyan, uColorViolet, rimBand);
+            rimColor = mix(rimColor, uColorOrange, pow(fresnel, 3.2) * 0.55);
 
-            // Liquid chrome metallic base with studio depth
-            vec3 baseChrome = mix(vec3(0.065, 0.045, 0.10), vec3(0.18, 0.12, 0.25), fresnel * 0.6);
-            vec3 studioSheen = vec3(0.95, 0.92, 1.0) * (spec1 * 0.85 + spec2 * 0.35);
+            // Deep Obsidian Chrome Metallic Core with Studio Sheen
+            vec3 deepObsidian = vec3(0.045, 0.035, 0.07);
+            vec3 metallicSheen = vec3(0.96, 0.96, 1.0) * (spec1 * 0.9 + spec2 * 0.35);
+            vec3 ambientFill = uColorViolet * diff1 * 0.12 + uColorCyan * diff2 * 0.09;
 
-            vec3 col = baseChrome + rimColor * (fresnel * 1.45 + diff1 * 0.25 + diff2 * 0.15) + studioSheen;
+            vec3 col = deepObsidian + ambientFill + rimColor * (fresnel * 1.55) + metallicSheen;
             gl_FragColor = vec4(col, 0.98);
           }
         `,
@@ -206,21 +212,21 @@ export function initImmersiveHero(main) {
       const ringMat1 = new THREE.MeshBasicMaterial({
         color: 0x38bdf8, // Cyber cyan
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.82,
         wireframe: false
       });
       const ringMat2 = new THREE.MeshBasicMaterial({
         color: 0xc084fc, // Electric violet
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.76,
         wireframe: false
       });
 
-      const rOuter = center.radius * 1.65;
-      const rInner = center.radius * 1.35;
+      const rOuter = center.radius * 1.58;
+      const rInner = center.radius * 1.34;
 
-      const ringGeo1 = new THREE.TorusGeometry(rOuter, 0.02, 24, 100);
-      const ringGeo2 = new THREE.TorusGeometry(rInner, 0.018, 24, 100);
+      const ringGeo1 = new THREE.TorusGeometry(rOuter, 0.024, 32, 100);
+      const ringGeo2 = new THREE.TorusGeometry(rInner, 0.019, 32, 100);
 
       outerRing = new THREE.Mesh(ringGeo1, ringMat1);
       innerRing = new THREE.Mesh(ringGeo2, ringMat2);
@@ -229,8 +235,8 @@ export function initImmersiveHero(main) {
       innerRing.position.set(center.x, center.y, 0);
 
       // Initial pleasing tilt angles
-      outerRing.rotation.set(0.72, 0.3, 0);
-      innerRing.rotation.set(-0.65, -0.4, 0.5);
+      outerRing.rotation.set(0.65, 0.22, 0.35);
+      innerRing.rotation.set(-0.58, -0.28, -0.45);
 
       scene.add(outerRing);
       scene.add(innerRing);
@@ -389,8 +395,9 @@ export function initImmersiveHero(main) {
 
     // Dynamically track visual column position
     if (liquidSphere) {
+      const floatY = Math.sin(elapsed * 1.2) * 0.05;
       liquidSphere.position.x += (center.x - liquidSphere.position.x) * 0.08;
-      liquidSphere.position.y += (center.y - liquidSphere.position.y) * 0.08;
+      liquidSphere.position.y += ((center.y + floatY) - liquidSphere.position.y) * 0.08;
 
       liquidSphere.material.uniforms.uTime.value = elapsed;
       liquidSphere.material.uniforms.uLightPos.value.set(
@@ -403,51 +410,50 @@ export function initImmersiveHero(main) {
         center.y - 2.0 - uPointer.y * 1.2,
         2.5
       );
-      liquidSphere.rotation.y = elapsed * 0.18 + uPointer.x * 0.35;
-      liquidSphere.rotation.x = uPointer.y * 0.25;
+      liquidSphere.rotation.y = elapsed * 0.16 + uPointer.x * 0.3;
+      liquidSphere.rotation.x = uPointer.y * 0.22;
     }
 
-    // Animate Gyroscopic Rings gracefully around the sphere
+    // Animate Gyroscopic Rings gracefully around the sphere (never flips edge-on into vertical razor lines)
     if (outerRing && innerRing && liquidSphere) {
       outerRing.position.copy(liquidSphere.position);
       innerRing.position.copy(liquidSphere.position);
 
-      // Elegant framed rotation (avoids perpendicular screen cuts)
-      outerRing.rotation.y = elapsed * 0.35 + uPointer.x * 0.25;
-      outerRing.rotation.x = 0.72 + Math.sin(elapsed * 0.25) * 0.15;
-      outerRing.rotation.z = Math.cos(elapsed * 0.2) * 0.2;
+      const roll1 = elapsed * 0.4;
+      const roll2 = -elapsed * 0.35;
+      const nutationX = Math.sin(elapsed * 0.5) * 0.08;
+      const nutationY = Math.cos(elapsed * 0.4) * 0.07;
 
-      innerRing.rotation.y = -elapsed * 0.28 + uPointer.y * 0.2;
-      innerRing.rotation.x = -0.65 + Math.cos(elapsed * 0.3) * 0.12;
-      innerRing.rotation.z = 0.5 + Math.sin(elapsed * 0.25) * 0.15;
+      outerRing.rotation.set(0.65 + nutationX, 0.22 + nutationY + uPointer.x * 0.12, roll1);
+      innerRing.rotation.set(-0.58 + nutationY, -0.28 - nutationX + uPointer.y * 0.10, roll2);
 
-      // Orbiting Satellites
+      // Orbiting Satellites with true 3D elliptical coordinates
       const basePos = liquidSphere.position;
-      const rOuter = center.radius * 1.65;
-      const rInner = center.radius * 1.35;
+      const rOuter = center.radius * 1.58;
+      const rInner = center.radius * 1.34;
 
       if (sat1) {
         const a1 = elapsed * 0.75;
         sat1.position.set(
-          basePos.x + Math.cos(a1) * rOuter,
-          basePos.y + Math.sin(a1) * Math.cos(outerRing.rotation.x) * rOuter,
-          basePos.z + Math.sin(a1) * Math.sin(outerRing.rotation.x) * rOuter
+          basePos.x + Math.cos(a1) * rOuter * Math.cos(0.22 + nutationY),
+          basePos.y + Math.sin(a1) * rOuter * Math.cos(0.65 + nutationX),
+          basePos.z + Math.sin(a1) * rOuter * Math.sin(0.65 + nutationX)
         );
       }
       if (sat2) {
         const a2 = elapsed * 0.95 + Math.PI;
         sat2.position.set(
-          basePos.x + Math.cos(a2) * rOuter,
-          basePos.y + Math.sin(a2) * Math.cos(outerRing.rotation.x) * rOuter,
-          basePos.z + Math.sin(a2) * Math.sin(outerRing.rotation.x) * rOuter
+          basePos.x + Math.cos(a2) * rOuter * Math.cos(0.22 + nutationY),
+          basePos.y + Math.sin(a2) * rOuter * Math.cos(0.65 + nutationX),
+          basePos.z + Math.sin(a2) * rOuter * Math.sin(0.65 + nutationX)
         );
       }
       if (sat3) {
-        const a3 = -elapsed * 1.1;
+        const a3 = -elapsed * 1.05;
         sat3.position.set(
-          basePos.x + Math.sin(a3) * Math.sin(innerRing.rotation.y) * rInner,
-          basePos.y + Math.sin(a3) * Math.cos(innerRing.rotation.y) * rInner,
-          basePos.z + Math.cos(a3) * rInner
+          basePos.x + Math.cos(a3) * rInner * Math.cos(-0.28 - nutationX),
+          basePos.y + Math.sin(a3) * rInner * Math.cos(-0.58 + nutationY),
+          basePos.z + Math.sin(a3) * rInner * Math.sin(-0.58 + nutationY)
         );
       }
     }
@@ -467,14 +473,14 @@ export function initImmersiveHero(main) {
     }
 
     // Camera inertia damping & subtle depth zoom
-    const targetCamX = uPointer.x * 0.3;
-    const targetCamY = 0.15 + uPointer.y * 0.25 - uScroll * 0.35;
+    const targetCamX = uPointer.x * 0.25;
+    const targetCamY = 0.15 + uPointer.y * 0.2 - uScroll * 0.35;
     const targetCamZ = (isMobile ? 5.8 : 5.4) - uScroll * 0.8;
 
     camera.position.x += (targetCamX - camera.position.x) * 0.055;
     camera.position.y += (targetCamY - camera.position.y) * 0.055;
     camera.position.z += (targetCamZ - camera.position.z) * 0.055;
-    camera.lookAt(center.x * 0.6, center.y * 0.5, 0);
+    camera.lookAt(center.x * 0.35, center.y * 0.35, 0);
 
     renderer.render(scene, camera);
 

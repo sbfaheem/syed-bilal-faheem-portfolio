@@ -1518,6 +1518,107 @@ body:has(.site-header) .button-primary:hover,body:has(.site-header) .hero.cinema
 body:has(.site-header) .button-ghost { background:#18121f; border:1px solid #cdb0ff30; color:#e7dbf4; border-radius:10px; }
 body:has(.site-header) .headline-orange { color: #f97316 !important; }
 body:has(.site-header) .headline-blue { color: #38bdf8 !important; }
+
+/* Domain-Specific Section Themes: Distinct Typography, Colors, Kickers & Card Accents */
+
+/* 01. Interactive Solution Explorer (Cyber Cyan & Electric Violet) */
+body:has(.site-header) #solutions .kicker { display:inline-flex; align-items:center; gap:8px; font-family:monospace; font-size:.72rem; letter-spacing:.12em; color:#38bdf8; text-transform:uppercase; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+body:has(.site-header) #solution-title .headline-blue { color:#38bdf8 !important; text-shadow:0 0 24px rgba(56,189,248,0.45); }
+body:has(.site-header) #solutions .section-heading p:not(.kicker) { color:#94a3b8; font-size:1.14rem; max-width:38rem; line-height:1.6; }
+body:has(.site-header) .v3-goals button[data-goal="ai"] { border-color:rgba(168,85,247,0.32); }
+body:has(.site-header) .v3-goals button[data-goal="ai"] small { color:#c084fc; }
+body:has(.site-header) .v3-goals button[data-goal="ai"][aria-pressed=true] { background:linear-gradient(120deg,#2c1640,#151020); border-color:#c084fc; box-shadow:inset 3px 0 #c084fc, 0 8px 24px rgba(168,85,247,0.2); }
+body:has(.site-header) .v3-goals button[data-goal="software"] { border-color:rgba(56,189,248,0.32); }
+body:has(.site-header) .v3-goals button[data-goal="software"] small { color:#38bdf8; }
+body:has(.site-header) .v3-goals button[data-goal="software"][aria-pressed=true] { background:linear-gradient(120deg,#122840,#0e1a2c); border-color:#38bdf8; box-shadow:inset 3px 0 #38bdf8, 0 8px 24px rgba(56,189,248,0.2); }
+body:has(.site-header) .v3-goals button[data-goal="data"] { border-color:rgba(52,211,153,0.32); }
+body:has(.site-header) .v3-goals button[data-goal="data"] small { color:#34d399; }
+body:has(.site-header) .v3-goals button[data-goal="data"][aria-pressed=true] { background:linear-gradient(120deg,#0f2e26,#0b1e19); border-color:#34d399; box-shadow:inset 3px 0 #34d399, 0 8px 24px rgba(52,211,153,0.2); }
+body:has(.site-header) .v3-goals button[data-goal="video"] { border-color:rgba(249,115,22,0.32); }
+body:has(.site-header) .v3-goals button[data-goal="video"] small { color:#fb923c; }
+body:has(.site-header) .v3-goals button[data-goal="video"][aria-pressed=true] { background:linear-gradient(120deg,#351810,#200e0a); border-color:#fb923c; box-shadow:inset 3px 0 #fb923c, 0 8px 24px rgba(249,115,22,0.2); }
+body:has(.site-header) .v3-stage { border-color:rgba(56,189,248,0.28) !important; background:linear-gradient(145deg,#101626,#090d18) !important; box-shadow:0 16px 40px rgba(0,0,0,0.5), 0 0 30px rgba(56,189,248,0.1) !important; }
+body:has(.site-header) .v3-scene-core { border-radius:999px !important; padding:8px 20px !important; font-weight:800 !important; font-size:.88rem !important; letter-spacing:.14em !important; box-shadow:0 0 20px var(--v3-accent, #38bdf8) !important; backdrop-filter:blur(12px) !important; }
+
+/* 02. AI Appointment Receptionist (Neural Violet Lab) */
+body:has(.site-header) .next-lab .kicker { color:#c084fc; background:rgba(192,132,252,0.1); border:1px solid rgba(192,132,252,0.32); padding:5px 14px; border-radius:999px; font-family:monospace; font-size:.72rem; letter-spacing:.12em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #next-demo-title .headline-blue { color:#c084fc !important; text-shadow:0 0 28px rgba(192,132,252,0.5); }
+body:has(.site-header) .next-workflow div span { color:#38bdf8; font-weight:900; background:rgba(56,189,248,0.12); padding:3px 8px; border-radius:6px; margin-right:6px; }
+body:has(.site-header) .next-console { border-color:rgba(192,132,252,0.35) !important; background:linear-gradient(150deg,#161022,#0d0a14) !important; box-shadow:0 16px 40px rgba(0,0,0,0.5), 0 0 30px rgba(168,85,247,0.12) !important; }
+
+/* 03. About / Identity (Executive Champagne Gold & Amber) */
+body:has(.site-header) .about .kicker { color:#fbbf24; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #about-title .headline-orange { color:#f59e0b !important; text-shadow:0 0 24px rgba(245,158,11,0.4); }
+body:has(.site-header) #about-title .headline-blue { color:#fbbf24 !important; text-shadow:0 0 24px rgba(251,191,36,0.4); }
+body:has(.site-header) .about .portrait-card { border-color:rgba(251,191,36,0.28); box-shadow:0 18px 48px rgba(0,0,0,0.6), 0 0 35px rgba(245,158,11,0.12); }
+
+/* 04. Expertise / Four Disciplines (Multi-Disciplinary Matrix) */
+body:has(.site-header) #expertise .kicker { color:#34d399; background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #expertise-title .headline-orange { color:#34d399 !important; text-shadow:0 0 24px rgba(52,211,153,0.4); }
+body:has(.site-header) #expertise-title .headline-blue { color:#38bdf8 !important; text-shadow:0 0 24px rgba(56,189,248,0.4); }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(1) { border-color:rgba(56,189,248,0.3) !important; background:linear-gradient(145deg,#0e1726,#090e18) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(1):hover { border-color:#38bdf8 !important; box-shadow:0 16px 40px rgba(56,189,248,0.18) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(2) { border-color:rgba(52,211,153,0.3) !important; background:linear-gradient(145deg,#0d1e1c,#081312) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(2):hover { border-color:#34d399 !important; box-shadow:0 16px 40px rgba(52,211,153,0.18) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(3) { border-color:rgba(192,132,252,0.3) !important; background:linear-gradient(145deg,#1a1228,#100b1a) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(3):hover { border-color:#c084fc !important; box-shadow:0 16px 40px rgba(192,132,252,0.18) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(4) { border-color:rgba(251,146,60,0.3) !important; background:linear-gradient(145deg,#221410,#160c09) !important; }
+body:has(.site-header) .expertise-grid .expertise-card:nth-child(4):hover { border-color:#fb923c !important; box-shadow:0 16px 40px rgba(251,146,60,0.18) !important; }
+
+/* 05. Enterprise Projects (High-Tech Sapphire & Ice Cyan) */
+body:has(.site-header) #projects .kicker { color:#60a5fa; background:rgba(96,165,250,0.08); border:1px solid rgba(96,165,250,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #projects-title .headline-orange { color:#60a5fa !important; text-shadow:0 0 24px rgba(96,165,250,0.4); }
+body:has(.site-header) #projects-title .headline-blue { color:#7dd3fc !important; text-shadow:0 0 24px rgba(125,211,252,0.4); }
+body:has(.site-header) .home-featured-card { border-color:rgba(96,165,250,0.25) !important; background:linear-gradient(145deg,#101626,#0a0e1a) !important; }
+body:has(.site-header) .home-featured-card:hover { border-color:#60a5fa !important; box-shadow:0 18px 45px rgba(96,165,250,0.15) !important; }
+
+/* 06. Services (Electric Indigo & Violet) */
+body:has(.site-header) #services .kicker { color:#818cf8; background:rgba(129,140,248,0.08); border:1px solid rgba(129,140,248,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #home-services-title .headline-orange { color:#818cf8 !important; text-shadow:0 0 24px rgba(129,140,248,0.4); }
+body:has(.site-header) #home-services-title .headline-blue { color:#c084fc !important; text-shadow:0 0 24px rgba(192,132,252,0.4); }
+body:has(.site-header) .service-card { border-color:rgba(129,140,248,0.25) !important; background:linear-gradient(145deg,#131224,#0d0c18) !important; }
+body:has(.site-header) .service-card:hover { border-color:#818cf8 !important; box-shadow:0 16px 40px rgba(129,140,248,0.16) !important; }
+
+/* 07. Experience (Steel Cyan & Cobalt) */
+body:has(.site-header) #experience .kicker { color:#38bdf8; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #experience-title .headline-orange { color:#38bdf8 !important; text-shadow:0 0 24px rgba(56,189,248,0.4); }
+body:has(.site-header) #experience-title .headline-blue { color:#93c5fd !important; text-shadow:0 0 24px rgba(147,197,253,0.4); }
+
+/* 08. Skills / Tech Stack (Emerald & Mint) */
+body:has(.site-header) #skills .kicker { color:#10b981; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #skills-title .headline-orange { color:#10b981 !important; text-shadow:0 0 24px rgba(16,185,129,0.4); }
+body:has(.site-header) #skills-title .headline-blue { color:#2dd4bf !important; text-shadow:0 0 24px rgba(45,212,191,0.4); }
+body:has(.site-header) .tech-group { border-color:rgba(16,185,129,0.25) !important; background:linear-gradient(145deg,#0e1a17,#091210) !important; }
+body:has(.site-header) .tech-group:hover { border-color:#10b981 !important; }
+
+/* 09. Credentials & Awards (Champagne Gold & Warm Topaz) */
+body:has(.site-header) #credentials .kicker, body:has(.site-header) #achievements .kicker { color:#fbbf24; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #credentials-title .headline-orange, body:has(.site-header) #home-awards-title .headline-orange { color:#fbbf24 !important; text-shadow:0 0 24px rgba(251,191,36,0.4); }
+body:has(.site-header) #credentials-title .headline-blue, body:has(.site-header) #home-awards-title .headline-blue { color:#fcd34d !important; text-shadow:0 0 24px rgba(252,211,77,0.4); }
+body:has(.site-header) .achievement-card { border-color:rgba(251,191,36,0.25) !important; background:linear-gradient(145deg,#1c1710,#130f0a) !important; }
+body:has(.site-header) .achievement-card:hover { border-color:#fbbf24 !important; box-shadow:0 16px 40px rgba(251,191,36,0.18) !important; }
+
+/* 10. Creative Media & Storytelling (Fiery Sunset Orange & Coral) */
+body:has(.site-header) .media-section .kicker { color:#f97316; background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #media-title .headline-orange { color:#f97316 !important; text-shadow:0 0 26px rgba(249,115,22,0.45); }
+body:has(.site-header) #media-title .headline-blue { color:#fb7185 !important; text-shadow:0 0 26px rgba(251,113,133,0.45); }
+body:has(.site-header) .media-project-card { border-color:rgba(249,115,22,0.25) !important; background:linear-gradient(145deg,#1c110c,#130b08) !important; }
+body:has(.site-header) .media-project-card:hover { border-color:#f97316 !important; box-shadow:0 16px 40px rgba(249,115,22,0.18) !important; }
+
+/* 11. Statement (Cosmic Gradient) */
+body:has(.site-header) .statement h2 .headline-orange { color:#c084fc !important; text-shadow:0 0 28px rgba(192,132,252,0.45); }
+body:has(.site-header) .statement h2 .headline-blue { color:#38bdf8 !important; text-shadow:0 0 28px rgba(56,189,248,0.45); }
+
+/* 12. FAQ (Clarity Cyan) */
+body:has(.site-header) #questions .kicker { color:#38bdf8; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #faq-title .headline-blue { color:#38bdf8 !important; text-shadow:0 0 24px rgba(56,189,248,0.4); }
+body:has(.site-header) .v4-faq-list details { border-color:rgba(56,189,248,0.2) !important; background:linear-gradient(145deg,#0e1422,#090e18) !important; }
+body:has(.site-header) .v4-faq-list details[open] { border-color:#38bdf8 !important; box-shadow:0 12px 30px rgba(56,189,248,0.12) !important; }
+
+/* 13. Contact & Launch Pad (Cosmic Orange & Neon Violet) */
+body:has(.site-header) #contact .kicker { color:#fb923c; background:rgba(251,146,60,0.08); border:1px solid rgba(251,146,60,0.28); padding:5px 14px; border-radius:999px; font-size:.72rem; letter-spacing:.1em; width:fit-content; margin-bottom:16px; }
+body:has(.site-header) #contact-title .headline-orange { color:#f97316 !important; text-shadow:0 0 28px rgba(249,115,22,0.5); }
+body:has(.site-header) #contact-title .headline-blue { color:#c084fc !important; text-shadow:0 0 28px rgba(192,132,252,0.5); }
 body:has(.site-header) .hero.cinematic-hero::before { background:radial-gradient(ellipse at 77% 38%,#1e1430 0,transparent 47%),#08080c; }
 body:has(.site-header) .hero.cinematic-hero::after { background:radial-gradient(ellipse at 72% 15%,rgba(56,189,248,0.08),transparent 65%); filter:none; }
 body:has(.site-header) .hero.cinematic-hero h1.cinematic-title { font-size:clamp(2.4rem,9.8cqi,5.8rem); font-weight:800; letter-spacing:-.055em; line-height:1.04; margin-bottom:23px; color:#ffffff; }
