@@ -4,49 +4,70 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Contact Syed Bilal Faheem for video editing, channel management, software, data and AI projects." />
-  <meta name="theme-color" content="#08080C" />
+  <meta name="theme-color" content="#000000" />
   <title>Let’s Talk — Syed Bilal Faheem</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="contact-page">
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <div class="ambient ambient-orange" aria-hidden="true"></div>
-  <div class="ambient ambient-blue" aria-hidden="true"></div>
-  <div class="ambient ambient-center" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="top">
     <a class="brand" href="/" aria-label="Syed Bilal home">
       <span class="brand-mark">SB</span>
-      <span class="brand-copy"><strong>Syed Bilal</strong><small>Software · Data · AI · Media</small></span>
+      <span class="brand-copy">
+        <strong>Syed Bilal</strong>
+        <small>Software · Data · AI · Media</small>
+      </span>
     </a>
 
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
-      <span></span><span></span>
-    </button>
-
-    <nav class="nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="/#about">About</a>
-      <a href="/#expertise">Expertise</a>
-      <a href="/portfolio#media-work">Portfolio</a>
-      <a href="/#services">Services</a>
-      <a href="/#experience">Experience</a>
-      <a href="/#credentials">Credentials</a>
-      <a href="/#achievements">Awards</a>
-      <a class="nav-cta active" href="/contact#project-form" aria-current="page">Let’s Talk</a>
-    </nav>
+    <div class="header-controls">
+      <button class="motion-toggle-pill" type="button" data-motion-toggle aria-label="Pause 3D motion" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12h2M9 7v10M14 4v16M19 9v6" />
+        </svg>
+      </button>
+      <button class="menu-pill" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu-overlay">
+        <span>MENU</span>
+        <span class="menu-pill-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
   </header>
 
+  <nav class="menu-overlay" id="site-menu-overlay" aria-label="Full navigation" aria-hidden="true">
+    <div class="menu-overlay-top">
+      <span class="eyebrow">Navigation</span>
+      <button class="menu-pill menu-close-pill" type="button" aria-label="Close navigation menu">CLOSE</button>
+    </div>
+
+    <div class="menu-overlay-nav">
+      <a href="/">Home</a>
+      <a href="/#stats">Impact</a>
+      <a href="/#ai-experience">AI Lab</a>
+      <a href="/#about">About</a>
+      <a href="/#expertise">Expertise</a>
+      <a href="/#projects">Work</a>
+      <a href="/#services">Services</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#skills">Toolkit</a>
+      <a href="/#credentials">Credentials</a>
+      <a href="/#questions">FAQ</a>
+      <a href="/contact#project-form">Let’s Talk</a>
+    </div>
+
+    <div class="menu-overlay-meta">
+      <span>Karachi, Pakistan · Remote &amp; GCC</span>
+      <span>bilalfaheem47@gmail.com</span>
+    </div>
+  </nav>
+
   <main id="main">
-    <section class="contact-hero section-shell" aria-labelledby="contact-page-title">
-      <div class="v7-chapter" data-v7-scene="contact" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 01</span><strong>Make a connection</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/contact.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="contact-hero-grid">
+    <section class="contact-hero section-shell" aria-labelledby="contact-page-title">      <div class="contact-hero-grid">
         <div class="contact-hero-copy">
           <p class="eyebrow reveal" data-cms="contact.eyebrow">LET’S TALK · AVAILABLE FOR SELECTED PROJECTS</p>
-          <h1 id="contact-page-title" class="reveal"><span data-cms="contact.titlePrefix">Have a project? Let’s turn it into</span> <span class="headline-orange" data-cms="contact.titleOrange">focused work</span> <span class="headline-blue" data-cms="contact.titleBlue">that connects.</span></h1>
+          <h1 id="contact-page-title" class="reveal"><span data-cms="contact.titlePrefix">Have a project? Let’s turn it into</span> <span data-cms="contact.titleOrange">focused work</span> <span data-cms="contact.titleBlue">that connects.</span></h1>
           <p class="hero-lead reveal" data-cms="contact.quoteLead">Let’s discuss your software, data, AI or video editing project. Share your goals and requirements to receive a quote based on scope.</p>
         </div>
 
@@ -65,13 +86,11 @@
       </div>
     </section>
 
-    <section class="section-shell contact-form-section" id="project-form" aria-labelledby="project-form-title">
-      <div class="v7-chapter" data-v7-scene="approach" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 02</span><strong>Project discovery</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/approach.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>01</span> Start a Project</div>
+    <section class="section-shell contact-form-section" id="project-form" aria-labelledby="project-form-title">      <div class="section-index reveal"><span>01</span> Start a Project</div>
       <div class="contact-workspace">
         <aside class="contact-form-intro reveal">
           <p class="kicker">Tell Me What You’re Building</p>
-          <h2 id="project-form-title"><span data-cms="contact.quoteFormPrefix">Tell me about your</span> <span class="headline-orange" data-cms="contact.quoteFormOrange">next project</span> <span class="headline-blue" data-cms="contact.quoteFormBlue">&amp; goals.</span></h2>
+          <h2 id="project-form-title"><span data-cms="contact.quoteFormPrefix">Tell me about your</span> <span data-cms="contact.quoteFormOrange">next project</span> <span data-cms="contact.quoteFormBlue">&amp; goals.</span></h2>
           <p data-cms="contact.quoteFormIntro">Share your requirements for a software, data, AI or video editing project. Requesting a quote opens a prepared email in your mail app for you to review and send.</p>
 
           <div class="contact-socials" aria-label="Social profiles">
@@ -125,11 +144,32 @@
   </main>
 
   <footer class="footer section-shell">
-      <div class="v7-chapter" data-v7-scene="footer" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 03</span><strong>End of experience</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/footer.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-    <div class="footer-brand"><span class="brand-mark">SB</span><div><strong>Syed Bilal</strong><span>Software · Data · AI · Media</span></div></div>
-    <nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/services">Services</a><a href="/awards">Awards</a><a href="/contact">Contact</a></nav>
-    <p>© <span id="year"></span> Syed Bilal. All rights reserved.</p>
-    <a href="#top">Back to top ↑</a>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark">SB</span>
+        <div>
+          <strong>Syed Bilal Faheem</strong>
+          <span>Software · Data · AI · Media</span>
+        </div>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="/#stats">Impact</a>
+        <a href="/#ai-experience">AI Lab</a>
+        <a href="/#about">About</a>
+        <a href="/#expertise">Expertise</a>
+        <a href="/#projects">Work</a>
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#skills">Toolkit</a>
+        <a href="/#credentials">Credentials</a>
+        <a href="/#questions">FAQ</a>
+        <a href="/contact#project-form">Let’s Talk</a>
+      </nav>
+    </div>
+
+    <p class="footer-copy">© <span id="year"></span> Syed Bilal Faheem. All rights reserved.</p>
   </footer>
 
   <div class="toast" role="status" aria-live="polite"></div>

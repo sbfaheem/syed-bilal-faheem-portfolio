@@ -1,4 +1,5 @@
 import { loadCmsState } from '../lib/cms-server';
+import { defaultCollections } from '../lib/cms-defaults';
 import { renderHomeFlagships } from '../lib/home-flagships';
 import { readPublicPageBody } from '../lib/html-page';
 
@@ -12,8 +13,8 @@ export default async function HomePage() {
     const cms = await loadCmsState();
     cards = renderHomeFlagships(cms.collections.projects);
   } catch (error) {
-    console.error('Unable to load homepage flagship projects', error);
-    cards = '<p>Selected projects are temporarily unavailable. Please visit the full Portfolio below.</p>';
+    console.warn('Unable to load CMS database; rendering default flagship projects', error?.message);
+    cards = renderHomeFlagships(defaultCollections.projects);
   }
   return <div dangerouslySetInnerHTML={{ __html: homeMarkup.replace('<!-- HOME_FLAGSHIP_CARDS -->', cards) }} />;
 }

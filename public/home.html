@@ -4,20 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Syed Bilal Faheem — Software Engineer, Data Analyst, AI Solutions Developer and Digital Media professional with enterprise experience across the Middle East & GCC." />
-  <meta name="theme-color" content="#08080C" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Syed Bilal — Software, Data, AI & Media" />
   <meta property="og:description" content="Portfolio of Syed Bilal Faheem: enterprise Sitecore development, data analytics, AI-powered web applications and digital media." />
   <title>Syed Bilal — Software, Data, AI & Media</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-
-  <div class="ambient ambient-orange" aria-hidden="true"></div>
-  <div class="ambient ambient-blue" aria-hidden="true"></div>
-  <div class="ambient ambient-center" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="Syed Bilal home">
@@ -28,342 +26,344 @@
       </span>
     </a>
 
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
-      <span></span><span></span>
-    </button>
-
-    <nav class="nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="#about">About</a>
-      <a href="#expertise">Expertise</a>
-      <a href="#projects">Portfolio</a>
-      <a href="#services">Services</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Technology</a>
-      <a href="#credentials">Credentials</a>
-      <a class="nav-cta" href="/contact#project-form">Let’s Talk</a>
-    </nav>
+    <div class="header-controls">
+      <button class="motion-toggle-pill" type="button" data-motion-toggle aria-label="Pause 3D motion" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12h2M9 7v10M14 4v16M19 9v6" />
+        </svg>
+      </button>
+      <button class="menu-pill" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu-overlay">
+        <span>MENU</span>
+        <span class="menu-pill-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
   </header>
 
+  <nav class="menu-overlay" id="site-menu-overlay" aria-label="Full navigation" aria-hidden="true">
+    <div class="menu-overlay-top">
+      <span class="eyebrow">Navigation</span>
+      <button class="menu-pill menu-close-pill" type="button" aria-label="Close navigation menu">CLOSE</button>
+    </div>
+
+    <div class="menu-overlay-nav">
+      <a href="/">Home</a>
+      <a href="#stats">Impact</a>
+      <a href="#ai-experience">AI Lab</a>
+      <a href="#about">About</a>
+      <a href="#expertise">Expertise</a>
+      <a href="#projects">Work</a>
+      <a href="#services">Services</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Toolkit</a>
+      <a href="#credentials">Credentials</a>
+      <a href="#questions">FAQ</a>
+      <a href="/contact#project-form">Let’s Talk</a>
+    </div>
+
+    <div class="menu-overlay-meta">
+      <span>Karachi, Pakistan · Remote &amp; GCC</span>
+      <span>bilalfaheem47@gmail.com</span>
+    </div>
+  </nav>
+
   <main id="main">
-    <section class="hero cinematic-hero section-shell v6-immersive-hero" id="hero" aria-labelledby="hero-title">
-      <div class="v6-scene" aria-hidden="true"><canvas data-immersive-hero></canvas></div>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow reveal" data-cms="home.heroEyebrow">KARACHI, PAKISTAN</p>
-          <h1 id="hero-title" class="reveal cinematic-title"><span class="cinematic-line" data-cms="home.cinematicName">Syed Bilal</span> <span class="cinematic-line"><span class="cinematic-orange" data-cms="home.cinematicBuilds">builds</span>, <span class="cinematic-cyan" data-cms="home.cinematicAnalyzes">analyzes</span>,</span> <span class="cinematic-line" data-cms="home.cinematicClosing">and edits stories.</span></h1>
-          <p class="hero-lead reveal" data-cms="home.cinematicSubtitle">From enterprise platforms and clear, actionable dashboards to AI products and compelling edits—your ideas, delivered end to end.</p>
-
-          <p class="v3-hero-focus">AI automation <span>·</span> Custom SaaS <span>·</span> Enterprise engineering</p>
-          <div class="hero-actions reveal">
-            <a class="button button-primary cinematic-cta" href="/contact#project-form">Let’s Talk</a>
-            <a class="button button-ghost" href="#solutions">Explore Solutions <span aria-hidden="true">↗</span></a>
-            <a class="next-demo-link" href="#ai-experience"><span aria-hidden="true">▷</span> Try the AI receptionist demo</a>
-          </div>
-        </div>
-
-        <div class="v4-hero-visual reveal" aria-label="Original spatial hero and professional profile">
-          <div class="v4-energy" aria-hidden="true">
-            <img class="v4-orb-poster v5-hero-poster" src="/assets/visuals/hero-energy-poster.webp" alt="" width="720" height="720" fetchpriority="high" />
-            <video class="v5-hero-video" data-hero-video data-webm="/assets/visuals/hero-energy.webm" data-mp4="/assets/visuals/hero-energy.mp4" width="720" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          </div>
-          <figure class="v4-profile" data-depth-stage>
-            <img src="assets/resumeimg-000.jpg" data-image-key="profile" alt="Professional portrait of Syed Bilal Faheem" width="56" height="56" />
-            <figcaption><strong>Syed Bilal Faheem</strong><small>Technology Consultant · Software Engineer</small></figcaption>
-            <span class="v4-profile-dot" aria-hidden="true"></span>
-          </figure>
-          <div class="v4-hero-caption" aria-hidden="true"><span>01 / SPATIAL EXPERIENCE</span><span>DESIGN × ENGINEERING</span></div>
+    <section class="hero section-shell" id="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <p class="eyebrow reveal" data-cms="home.heroEyebrow">KARACHI, PAKISTAN</p>
+        <h1 id="hero-title" class="reveal">
+          <span data-cms="home.cinematicName">Syed Bilal</span>
+          <span data-cms="home.cinematicBuilds">builds</span>,
+          <span data-cms="home.cinematicAnalyzes">analyzes</span>,
+          <span data-cms="home.cinematicClosing">and edits stories.</span>
+        </h1>
+        <p class="reveal" data-cms="home.cinematicSubtitle">From enterprise platforms and clear, actionable dashboards to AI products and compelling edits—your ideas, delivered end to end.</p>
+        <div class="hero-actions reveal">
+          <a class="button button-primary" href="/contact#project-form">Let’s Talk</a>
+          <a class="button button-secondary" href="#solutions">Explore Solutions</a>
+          <a class="next-demo-link" href="#ai-experience">Try the AI receptionist demo</a>
         </div>
       </div>
 
-      <a class="scroll-cue" href="#stats" aria-label="Scroll to portfolio statistics">
-        <span>Explore</span><i aria-hidden="true"></i>
+      <a class="scroll-cue" href="#stats" aria-label="Begin descent into portfolio sections">
+        <i aria-hidden="true"></i><span>Scroll to descend</span>
       </a>
     </section>
 
-    <section class="stats section-shell" id="stats" aria-label="Portfolio statistics">
-      <div class="v7-chapter" data-v7-scene="metrics" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 01</span><strong>Impact in numbers</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/metrics.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="stats-grid reveal">
-        <article class="stat-card">
-          <strong class="counter" data-target="6" data-suffix="+">6+</strong>
-          <span>Years in Software Engineering</span>
-        </article>
-        <article class="stat-card">
-          <strong class="counter" data-target="8" data-suffix="+">8+</strong>
-          <span>Enterprise Projects</span>
-        </article>
-        <article class="stat-card">
-          <strong class="counter" data-target="4" data-suffix="+">4+</strong>
-          <span>Years in Video &amp; Media</span>
-        </article>
-        <article class="stat-card">
-          <strong class="counter" data-target="4">4</strong>
-          <span>Connected Disciplines</span>
-        </article>
+    <section class="section-canyon section-odd section-shell" id="stats" aria-labelledby="stats-title">
+      <div class="section-frame">
+        <p class="eyebrow reveal">01 · Impact in numbers</p>
+        <h2 id="stats-title" class="reveal">Numbers.</h2>
+        <p class="reveal">Six years of enterprise delivery, executive analytics, intelligent workflows and visual post-production across regional and international engagements.</p>
+
+        <div class="stats-grid reveal">
+          <article class="stat-card">
+            <strong class="counter" data-target="6" data-suffix="+">6+</strong>
+            <span>Years in Software Engineering</span>
+          </article>
+          <article class="stat-card">
+            <strong class="counter" data-target="8" data-suffix="+">8+</strong>
+            <span>Enterprise Projects</span>
+          </article>
+          <article class="stat-card">
+            <strong class="counter" data-target="4" data-suffix="+">4+</strong>
+            <span>Years in Video &amp; Media</span>
+          </article>
+          <article class="stat-card">
+            <strong class="counter" data-target="4">4</strong>
+            <span>Connected Disciplines</span>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
-      <div class="v7-chapter" data-v7-scene="ai" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 02</span><strong>AI receptionist lab</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/ai.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
+    <section class="section-canyon section-even section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">02 · Interactive Lab</p>
+        <h2 id="next-demo-title" class="reveal">Assistant.</h2>
+        <p class="reveal">Explore how an automated assistant qualifies enquiries and guides customers toward an appointment, or choose a goal below to see a tailored starting point.</p>
 
-      <div class="v3-explorer" id="solutions" aria-labelledby="solution-title">
-        <div class="section-index reveal"><span>START</span> Find your solution</div>
-        <div class="section-heading reveal">
-          <p class="kicker">Interactive solution explorer</p>
-          <h2 id="solution-title">What would you like to <span class="headline-blue">improve?</span></h2>
-          <p>Choose a business goal to explore a practical next step.</p>
-        </div>
-        <div class="v3-explorer-grid">
+        <div class="v3-explorer" id="solutions" aria-labelledby="solution-title">
+          <h3 id="solution-title">What would you like to improve?</h3>
           <div class="v3-goals" role="group" aria-label="Choose your business goal">
-            <button type="button" data-goal="ai" aria-pressed="true"><small>01 / AI</small><strong>Capture more enquiries</strong><span>Appointment workflows &amp; AI agents</span></button>
+            <button type="button" data-goal="ai" aria-pressed="true"><small>01 / AI</small><strong>Capture more enquiries</strong><span>Appointment workflows &amp; agents</span></button>
             <button type="button" data-goal="software" aria-pressed="false"><small>02 / SAAS</small><strong>Build a digital product</strong><span>Custom applications &amp; CMS</span></button>
-            <button type="button" data-goal="data" aria-pressed="false"><small>03 / DATA</small><strong>Understand my numbers</strong><span>Dashboards &amp; business intelligence</span></button>
-            <button type="button" data-goal="video" aria-pressed="false"><small>04 / MEDIA</small><strong>Tell a better story</strong><span>Editing &amp; creative production</span></button>
+            <button type="button" data-goal="data" aria-pressed="false"><small>03 / DATA</small><strong>Understand my numbers</strong><span>Dashboards &amp; BI reporting</span></button>
+            <button type="button" data-goal="video" aria-pressed="false"><small>04 / MEDIA</small><strong>Tell a better story</strong><span>Editing &amp; post-production</span></button>
           </div>
           <div class="v3-stage" data-goal-scene>
-            <div class="v3-scene" aria-hidden="true"><canvas data-orbit-canvas></canvas><span class="v3-scene-core">AI</span><span class="v3-scene-caption">INTERACTIVE 3D / SOLUTION SYSTEM</span></div>
+            <div class="v3-scene" aria-hidden="true"><canvas data-orbit-canvas></canvas><span class="v3-scene-core">AI</span><span class="v3-scene-caption">SOLUTION SYSTEM</span></div>
             <div class="v3-result" aria-live="polite">
-              <p class="kicker">Recommended starting point</p>
               <h3 data-goal-title>AI appointment receptionist</h3>
               <p data-goal-copy>Explore how an automated assistant can guide customer enquiries towards a booking.</p>
               <div class="v3-result-actions">
-                <a class="button button-primary" data-goal-explore href="#receptionist-console">Try the demo ↗</a>
-                <a class="button button-ghost" data-goal-contact href="/contact#project-form">Let’s Talk</a>
+                <a class="button button-secondary" data-goal-explore href="#receptionist-console">Try the demo ↗</a>
+                <a class="button button-primary" data-goal-contact href="/contact#project-form">Let’s Talk</a>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="next-lab" id="receptionist-console" style="margin-top: var(--space-10, 4rem);">
-        <div class="next-lab-copy reveal">
-          <p class="kicker">Interactive simulation</p>
-          <h2 id="next-demo-title">Never let an enquiry <span class="headline-blue">go unanswered.</span></h2>
-          <p>Explore how an AI-powered receptionist could qualify enquiries and guide customers towards an appointment, even outside office hours.</p>
+        <div class="next-lab" id="receptionist-console">
+          <p class="eyebrow">AI Receptionist Simulation</p>
+          <p>Never let an enquiry go unanswered, even outside office hours.</p>
           <div class="next-workflow" aria-label="Appointment workflow">
             <div data-flow="0"><span>01</span> Enquiry received</div>
             <div data-flow="1"><span>02</span> Intent understood</div>
             <div data-flow="2"><span>03</span> Time selected</div>
             <div data-flow="3"><span>04</span> Demo confirmation</div>
           </div>
-          <a class="button button-primary" href="/contact#project-form">Let’s Talk <span aria-hidden="true">↗</span></a>
-          <p class="next-disclaimer">A local, scripted demonstration. No real AI call, calendar integration, personal information collection or appointment is involved.</p>
-        </div>
-        <div class="next-console reveal" data-receptionist-demo>
-          <div class="next-console-head"><div class="next-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 20h4l4-10 5 20 5-17 5 12 4-5h3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>AI Appointment Receptionist</strong><small><i aria-hidden="true"></i> Interactive simulation</small></div><span class="next-console-tag">DEMO</span></div>
-          <div class="next-industry" role="group" aria-label="Choose an industry">
-            <button type="button" data-industry="healthcare" aria-pressed="true">Hospital</button>
-            <button type="button" data-industry="dental" aria-pressed="false">Dental</button>
-            <button type="button" data-industry="aesthetic" aria-pressed="false">Aesthetics</button>
-            <button type="button" data-industry="roofing" aria-pressed="false">Roofing</button>
+          <div class="next-console" data-receptionist-demo>
+            <div class="next-console-head">
+              <div class="next-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 20h4l4-10 5 20 5-17 5 12 4-5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div><strong>AI Appointment Receptionist</strong><small>Interactive simulation</small></div>
+              <span class="next-console-tag">DEMO</span>
+            </div>
+            <div class="next-industry" role="group" aria-label="Choose an industry">
+              <button type="button" data-industry="healthcare" aria-pressed="true">Hospital</button>
+              <button type="button" data-industry="dental" aria-pressed="false">Dental</button>
+              <button type="button" data-industry="aesthetic" aria-pressed="false">Aesthetics</button>
+              <button type="button" data-industry="roofing" aria-pressed="false">Roofing</button>
+            </div>
+            <div class="next-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Simulated receptionist conversation"><p class="next-msg next-msg-agent">Hello! I’m your demo receptionist. Choose an industry to explore a sample booking.</p></div>
+            <div class="next-choices" role="group" aria-label="Conversation options"></div>
+            <div class="next-console-foot"><span data-demo-state>Ready to explore</span><button type="button" data-demo-reset>Restart demo</button></div>
+            <noscript><p>Enable JavaScript to interact with this demonstration.</p></noscript>
           </div>
-          <div class="next-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Simulated receptionist conversation"><p class="next-msg next-msg-agent">Hello! I’m your demo receptionist. Choose an industry to explore a sample booking.</p></div>
-          <div class="next-choices" role="group" aria-label="Conversation options"></div>
-          <div class="next-console-foot"><span data-demo-state>Ready to explore</span><button type="button" data-demo-reset>Restart demo ↻</button></div>
-          <noscript><p>Enable JavaScript to interact with this demonstration.</p></noscript>
+          <p class="next-disclaimer">A local, scripted demonstration. No real AI call, calendar integration or personal data collection is involved.</p>
         </div>
       </div>
     </section>
 
-    <section class="section-shell about" id="about" aria-labelledby="about-title">
-      <div class="v7-chapter" data-v7-scene="identity" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 03</span><strong>About</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/identity.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>01</span> About Me</div>
-      <div class="about-grid">
-        <div class="about-heading reveal">
-          <p class="kicker" data-cms="about.kicker">One connected digital mindset</p>
-          <h2 id="about-title"><span data-cms="about.clientTitlePrefix">One partner across</span> <span class="headline-orange" data-cms="about.clientTitleOrange">engineering, data, AI</span> <span class="headline-blue" data-cms="about.clientTitleBlue">&amp; storytelling.</span></h2>
-        </div>
+    <section class="section-canyon section-odd section-shell about" id="about" aria-labelledby="about-title">
+      <div class="section-frame">
+        <p class="eyebrow reveal" data-cms="about.kicker">03 · Philosophy</p>
+        <h2 id="about-title" class="reveal">About.</h2>
+        <p class="reveal" data-cms="about.clientLead">Whether it’s an enterprise CMS platform, an analytics dashboard, an intelligent AI application or visual content that needs to connect, I own the entire journey end to end.</p>
+        <p class="reveal" data-cms="about.body">My engineering foundation gives me the discipline to build dependable architectures, data analytics gives me clarity on user behavior and metrics, AI lets me automate intelligently, and creative media ensures every story is communicated with purpose.</p>
 
-        <div class="about-copy reveal">
-          <p class="lead-copy" data-cms="about.clientLead">
-            Whether it’s an enterprise CMS platform, an analytics dashboard, an intelligent AI application or visual content that needs to connect, I own the entire journey end to end.
-          </p>
-          <p data-cms="about.body">
-            My engineering foundation gives me the discipline to build dependable architectures, data analytics gives me clarity on user behaviors and key metrics, AI allows me to automate intelligently, and creative media ensures every story is communicated with purpose.
-          </p>
+        <figure class="about-profile reveal">
+          <img src="assets/resumeimg-000.jpg" data-image-key="profile" alt="Portrait of Syed Bilal Faheem" width="52" height="52" loading="lazy" />
+          <figcaption>
+            <strong>Syed Bilal Faheem</strong>
+            <small>Technology Consultant · Software Engineer</small>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section-canyon section-even section-shell" id="expertise" aria-labelledby="expertise-title">
+      <div class="section-frame">
+        <p class="eyebrow reveal">04 · Disciplines</p>
+        <h2 id="expertise-title" class="reveal">Expertise.</h2>
+        <p class="reveal">Joined-up thinking across enterprise development, analytics, AI and media—so every solution fits the whole problem.</p>
+
+        <div class="expertise-grid">
+          <article class="expertise-card reveal">
+            <div class="card-top"><span class="card-number">01</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6M14.5 4l-5 16"/></svg></span></div>
+            <h3>Software Engineering</h3>
+            <p>Scalable websites, enterprise CMS platforms and reliable applications built around real business requirements.</p>
+          </article>
+
+          <article class="expertise-card reveal">
+            <div class="card-top"><span class="card-number">02</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16l4-5 4 3 5-7"/><path d="M17 7h3v3"/></svg></span></div>
+            <h3>Data Analytics &amp; BI</h3>
+            <p>Clear dashboards, KPI reporting and business intelligence that turn complex data into practical decisions.</p>
+          </article>
+
+          <article class="expertise-card reveal">
+            <div class="card-top"><span class="card-number">03</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4A2.5 2.5 0 0 0 7 6.5v.3A3 3 0 0 0 5 12a3 3 0 0 0 2 5.2v.3A2.5 2.5 0 0 0 9.5 20H12V4Z"/><path d="M14.5 4A2.5 2.5 0 0 1 17 6.5v.3a3 3 0 0 1 2 5.2 3 3 0 0 1-2 5.2v.3a2.5 2.5 0 0 1-2.5 2H12M9 9h3M12 15h3"/></svg></span></div>
+            <h3>AI &amp; Intelligent Solutions</h3>
+            <p>Purposeful AI products, intelligent workflows and automation designed to solve useful, everyday problems.</p>
+          </article>
+
+          <article class="expertise-card reveal">
+            <div class="card-top"><span class="card-number">04</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20M20 2v20M2 7h20M2 17h20M7 2v5M17 2v5M7 17v5M17 17v5"/></svg></span></div>
+            <h3>Creative Media</h3>
+            <p>Story-led video editing, post-production and digital content shaped for clarity, attention and impact.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section-shell" id="expertise" aria-labelledby="expertise-title">
-      <div class="v7-chapter" data-v7-scene="architecture" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 04</span><strong>Core expertise</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/architecture.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>02</span> Core Expertise</div>
-      <div class="section-heading reveal">
-        <p class="kicker">What I Do</p>
-        <h2 id="expertise-title">Four disciplines. <span class="headline-orange">One digital</span> <span class="headline-blue">advantage.</span></h2>
-        <p>You get joined-up thinking across enterprise development, analytics, AI and media—so the solution fits the whole problem, not just one part.</p>
-      </div>
+    <section class="section-canyon section-odd section-shell projects" id="projects" aria-labelledby="projects-title">
+      <div class="section-frame">
+        <p class="eyebrow reveal">05 · Selected Projects</p>
+        <h2 id="projects-title" class="reveal">Work.</h2>
+        <p class="reveal">Four flagship projects spanning enterprise engineering, public-sector digital delivery and an independent AI product.</p>
 
-      <div class="expertise-grid">
-        <article class="expertise-card expertise-orange reveal">
-          <div class="card-top"><span class="card-number">01</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6M14.5 4l-5 16"/></svg></span></div>
-          <h3>Software Engineering</h3>
-          <p>Scalable websites, enterprise CMS platforms and reliable applications built around real business requirements.</p>
-        </article>
-
-        <article class="expertise-card expertise-cyan reveal">
-          <div class="card-top"><span class="card-number">02</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16l4-5 4 3 5-7"/><path d="M17 7h3v3"/></svg></span></div>
-          <h3>Data Analytics &amp; BI</h3>
-          <p>Clear dashboards, KPI reporting and business intelligence that turn complex data into practical decisions.</p>
-        </article>
-
-        <article class="expertise-card expertise-cyan reveal">
-          <div class="card-top"><span class="card-number">03</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4A2.5 2.5 0 0 0 7 6.5v.3A3 3 0 0 0 5 12a3 3 0 0 0 2 5.2v.3A2.5 2.5 0 0 0 9.5 20H12V4Z"/><path d="M14.5 4A2.5 2.5 0 0 1 17 6.5v.3a3 3 0 0 1 2 5.2 3 3 0 0 1-2 5.2v.3a2.5 2.5 0 0 1-2.5 2H12M9 9h3M12 15h3"/></svg></span></div>
-          <h3>AI &amp; Intelligent Solutions</h3>
-          <p>Purposeful AI products, intelligent workflows and automation designed to solve useful, everyday problems.</p>
-        </article>
-
-        <article class="expertise-card expertise-orange reveal">
-          <div class="card-top"><span class="card-number">04</span><span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20M20 2v20M2 7h20M2 17h20M7 2v5M17 2v5M7 17v5M17 17v5"/></svg></span></div>
-          <h3>Creative Media</h3>
-          <p>Story-led video editing, post-production and digital content shaped for clarity, attention and impact.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-shell projects" id="projects" aria-labelledby="projects-title">
-      <div class="v7-chapter" data-v7-scene="projects" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 05</span><strong>Selected work</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/projects.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>03</span> Selected Work</div>
-      <div class="section-heading project-heading reveal">
-        <div>
-          <p class="kicker">Enterprise & Digital Projects</p>
-          <h2 id="projects-title"><span data-cms="home.featuredPrefix">Built across the</span> <span class="headline-orange" data-cms="home.featuredOrange">Middle East &amp; GCC</span> <span class="headline-blue" data-cms="home.featuredBlue">— and beyond.</span></h2>
+        <div class="project-grid home-flagship-grid" data-cms-collection="featured-projects"><!-- HOME_FLAGSHIP_CARDS -->
         </div>
-        <p>Four flagship projects spanning enterprise engineering, public-sector digital delivery and an independent AI product.</p>
-      </div>
 
-      <div class="project-grid home-flagship-grid" data-cms-collection="featured-projects"><!-- HOME_FLAGSHIP_CARDS -->
-      </div>
-
-      <div class="section-cta reveal">
-        <a class="button button-primary" href="/portfolio#media-work">View Full Portfolio <span aria-hidden="true">↗</span></a>
-        <p>Explore enterprise Sitecore work, independent AI applications, Power BI dashboards and creative media projects.</p>
-      </div>
-
-      <div class="client-strip reveal" aria-label="Enterprise projects and organizations" style="margin-top: var(--space-10, 4rem);">
-        <div class="client-strip-head">
-          <p>Organizations &amp; initiatives I contributed to across the Middle East &amp; GCC</p>
+        <div class="section-cta reveal">
+          <a class="button button-secondary" href="/portfolio#media-work">View Full Portfolio ↗</a>
         </div>
-        <div class="marquee" aria-hidden="true">
-          <div class="marquee-track">
-            <div class="marquee-group">
-              <span>Dunlop Tyres</span><i>•</i><span>Falken Tyres</span><i>•</i><span>Abu Dhabi Sustainability Group</span><i>•</i><span>Department of Energy</span><i>•</i><span>Department of Health</span><i>•</i><span>Leejam Fitness</span><i>•</i><span>Al-Ghanim</span><i>•</i>
+
+        <div class="client-strip reveal" aria-label="Enterprise organizations supported across GCC">
+          <p class="eyebrow">Organizations supported across Middle East &amp; GCC</p>
+          <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+              <div class="marquee-group">
+                <span>Dunlop Tyres</span><i>•</i><span>Falken Tyres</span><i>•</i><span>Abu Dhabi Sustainability Group</span><i>•</i><span>Department of Energy</span><i>•</i><span>Department of Health</span><i>•</i><span>Leejam Fitness</span><i>•</i><span>Al-Ghanim</span><i>•</i>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section-shell home-services" id="services" aria-labelledby="home-services-title">
-      <div class="v7-chapter" data-v7-scene="services" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 06</span><strong>Services</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/services.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>04</span> Services</div>
-      <div class="section-heading reveal">
-        <div>
-          <p class="kicker">Tailored Solutions</p>
-          <h2 id="home-services-title">Choose the right <span class="headline-orange">project support</span> <span class="headline-blue">for your goals.</span></h2>
+    <section class="section-canyon section-even section-shell home-services" id="services" aria-labelledby="home-services-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">06 · Tailored Support</p>
+        <h2 id="home-services-title" class="reveal">Services.</h2>
+        <p class="reveal">Every engagement starts with a focused conversation and a quote tailored to your requirements, deliverables and timeline.</p>
+
+        <div class="scope-grid home-scope-grid">
+          <article class="scope-card reveal">
+            <span class="eyebrow">01 / Software</span>
+            <h3>Software Projects</h3>
+            <p>Reliable websites, CMS platforms and custom applications built around your workflow.</p>
+            <details class="next-service-details"><summary>Scope details</summary><p>Custom web applications, content management architecture and integrated business systems.</p></details>
+          </article>
+          <article class="scope-card reveal">
+            <span class="eyebrow">02 / Data</span>
+            <h3>Data Projects</h3>
+            <p>Dashboards, reporting and analytics that turn operational figures into clear decisions.</p>
+            <details class="next-service-details"><summary>Scope details</summary><p>KPI dashboards, financial reporting and interactive intelligence views.</p></details>
+          </article>
+          <article class="scope-card reveal">
+            <span class="eyebrow">03 / AI</span>
+            <h3>AI Solution Driven Projects</h3>
+            <p>Practical AI workflows, assistants and automation that reduce repetitive manual tasks.</p>
+            <details class="next-service-details"><summary>Scope details</summary><p>Appointment receptionists, automated qualification pipelines and custom model integrations.</p></details>
+          </article>
+          <article class="scope-card reveal">
+            <span class="eyebrow">04 / Media</span>
+            <h3>Video Editing Services</h3>
+            <p>Story-led videos, short-form social edits and structured channel support.</p>
+            <details class="next-service-details"><summary>Scope details</summary><p>Long-form YouTube editing, vertical reels, pacing and finishing workflows.</p></details>
+          </article>
         </div>
-        <p>Every engagement starts with a focused conversation and a quote based on your requirements, deliverables and timeline.</p>
-      </div>
-      <div class="scope-grid home-scope-grid">
-        <article class="scope-card reveal"><span class="kicker">01 / Software</span><h3>Software Projects</h3><p>Reliable websites, CMS platforms and custom applications built around your workflow.</p><details class="next-service-details"><summary>Full-stack SaaS & CMS</summary><p>Explore custom web applications, content management and integrated business systems.</p></details></article>
-        <article class="scope-card reveal"><span class="kicker">02 / Data</span><h3>Data Projects</h3><p>Power BI dashboards, reporting and analytics that turn data into clearer decisions.</p><details class="next-service-details"><summary>Interactive reporting</summary><p>Explore KPI dashboards, financial reporting and operational intelligence.</p></details></article>
-        <article class="scope-card reveal"><span class="kicker">03 / AI</span><h3>AI Solution Driven Projects</h3><p>Practical AI tools, integrations and automation that help teams reduce repetitive work.</p><details class="next-service-details"><summary>AI receptionists & automation</summary><p>Explore appointment workflows, AI agents, integrations and repetitive-task automation.</p></details></article>
-        <article class="scope-card reveal"><span class="kicker">04 / Media</span><h3>Video Editing Services</h3><p>Story-led videos, social edits and channel support designed to connect with your audience.</p><details class="next-service-details"><summary>Content production</summary><p>Explore long-form editing, short-form videos and content delivery workflows.</p></details></article>
-      </div>
-      <div class="section-cta reveal" style="margin-top: var(--space-8, 3rem); text-align: center;">
-        <a class="button button-primary" href="/contact#project-form">Let’s Talk <span aria-hidden="true">↗</span></a>
+
+        <div class="section-cta reveal">
+          <a class="button button-primary" href="/contact#project-form">Let’s Talk</a>
+        </div>
       </div>
     </section>
 
-    <section class="section-shell experience" id="experience" aria-labelledby="experience-title">
-      <div class="v7-chapter" data-v7-scene="journey" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 07</span><strong>Experience</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/journey.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>05</span> Experience</div>
-      <div class="experience-grid">
-        <div class="section-heading reveal">
-          <p class="kicker">Professional Journey</p>
-          <h2 id="experience-title">Enterprise delivery backed by <span class="headline-orange">hands-on</span> <span class="headline-blue">engineering.</span></h2>
-          <p>Experience across consulting, backend development, enterprise CMS delivery, independent AI products and client training.</p>
-        </div>
+    <section class="section-canyon section-odd section-shell experience" id="experience" aria-labelledby="experience-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">07 · Career Journey</p>
+        <h2 id="experience-title" class="reveal">Experience.</h2>
+        <p class="reveal">Consulting, backend platform engineering, enterprise digital delivery and independent product development.</p>
 
         <div class="experience-timeline" role="list" aria-label="Professional experience timeline">
           <article class="experience-item reveal" role="listitem">
             <div class="experience-date">2023 — Present</div>
-            <div class="experience-body">
-              <span class="experience-company">Ernst &amp; Young (EY) · Karachi, Pakistan</span>
-              <h3>Technology Consultant</h3>
-              <p>Contributing to development and maintenance of high-scale enterprise CMS platforms for government and commercial clients. Responsibilities include custom modular architecture, code quality assurance, feature delivery and platform performance.</p>
-            </div>
+            <span class="experience-company">Ernst &amp; Young (EY) · Karachi, Pakistan</span>
+            <h3>Technology Consultant</h3>
+            <p>Contributing to high-scale enterprise digital platforms for government and commercial entities across the GCC, focusing on modular architecture, code quality, new features and long-term maintainability.</p>
           </article>
 
           <article class="experience-item reveal" role="listitem">
             <div class="experience-date">2018 — 2023</div>
-            <div class="experience-body">
-              <span class="experience-company">The Collective (Traffic Digital &amp; Greenlight Labs) · Karachi, Pakistan</span>
-              <h3>Software Engineer Backend</h3>
-              <p>Engineered and maintained enterprise CMS implementations for multinational automotive, health and government entities across the GCC. Implemented templates, layouts, renderings and custom integrations while coordinating across engineering and design.</p>
-            </div>
+            <span class="experience-company">The Collective (Traffic Digital &amp; Greenlight Labs) · Karachi, Pakistan</span>
+            <h3>Software Engineer Backend</h3>
+            <p>Engineered and maintained enterprise platforms for multinational automotive, health and public-sector clients across the Middle East while collaborating closely across design and QA.</p>
           </article>
 
           <article class="experience-item reveal" role="listitem">
             <div class="experience-date">Independent Work</div>
-            <div class="experience-body">
-              <span class="experience-company">Product &amp; AI Engineering</span>
-              <h3>Freelance &amp; Product Projects</h3>
-              <p>Building high-performance web applications with modern frontend frameworks and intelligent APIs, including financial dashboards, travel planning platforms and workflow automation solutions.</p>
-            </div>
+            <span class="experience-company">Product &amp; AI Engineering</span>
+            <h3>Freelance &amp; Product Projects</h3>
+            <p>Designing and shipping modern full-stack products spanning intelligent workflow automation, interactive analytics tools and travel planning utilities.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section-shell skills" id="skills" aria-labelledby="skills-title">
-      <div class="v7-chapter" data-v7-scene="network" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 08</span><strong>Technology stack</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/network.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>06</span> Technical Toolkit</div>
-      <div class="section-heading reveal">
-        <p class="kicker">Technology Stack</p>
-        <h2 id="skills-title">A practical stack for <span class="headline-orange">enterprise, analytics &amp;</span> <span class="headline-blue">intelligent products.</span></h2>
-      </div>
+    <section class="section-canyon section-even section-shell skills" id="skills" aria-labelledby="skills-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">08 · Technology Stack</p>
+        <h2 id="skills-title" class="reveal">Toolkit.</h2>
+        <p class="reveal">A practical stack for enterprise platforms, analytics systems and modern web products.</p>
 
-      <div class="tech-stack-grid">
-        <article class="tech-group reveal">
-          <h3>CMS</h3>
-          <div class="tech-pills" aria-label="CMS technologies"><span>Sitecore</span><span>Kentico</span><span>Sitefinity</span><span>WordPress</span><span>MVC 5</span><span>LINQ</span><span>Entity Framework</span><span>ASP.NET MVC</span><span>JavaScript / jQuery</span></div>
-        </article>
-        <article class="tech-group reveal">
-          <h3>Languages</h3>
-          <div class="tech-pills" aria-label="Programming languages"><span>C++</span><span>C#</span><span>Java (Basic)</span><span>Python</span><span>R</span><span>JavaScript</span></div>
-        </article>
-        <article class="tech-group reveal">
-          <h3>Data</h3>
-          <div class="tech-pills" aria-label="Data and analytics technologies"><span>Power BI</span><span>Tableau</span><span>Excel</span><span>Advanced DAX</span><span>Power Query</span><span>Financial Dashboards</span><span>Revenue Dashboards</span><span>KPI Reporting</span><span>MySQL</span><span>Oracle 10G</span><span>SSMS</span><span>Visual Studio</span><span>Anaconda</span><span>Jupyter / Colab</span><span>R Studio</span></div>
-        </article>
-        <article class="tech-group reveal">
-          <h3>AI &amp; Modern Web</h3>
-          <div class="tech-pills" aria-label="AI and modern web technologies"><span>React</span><span>Next.js</span><span>Tailwind CSS</span><span>Framer Motion</span><span>GSAP</span><span>Vercel</span><span>Supabase</span><span>AI APIs</span><span>Generative AI</span><span>Automation</span><span>Intelligent Workflows</span></div>
-        </article>
+        <div class="tech-stack-grid">
+          <article class="tech-group reveal">
+            <h3>CMS &amp; Backend</h3>
+            <div class="tech-pills" aria-label="CMS technologies"><span>Sitecore</span><span>Kentico</span><span>Sitefinity</span><span>WordPress</span><span>ASP.NET MVC</span><span>MVC 5</span><span>Entity Framework</span><span>LINQ</span><span>JavaScript / jQuery</span></div>
+          </article>
+          <article class="tech-group reveal">
+            <h3>Languages</h3>
+            <div class="tech-pills" aria-label="Programming languages"><span>C#</span><span>Python</span><span>JavaScript</span><span>R</span><span>C++</span><span>Java (Basic)</span></div>
+          </article>
+          <article class="tech-group reveal">
+            <h3>Data &amp; BI</h3>
+            <div class="tech-pills" aria-label="Data and analytics technologies"><span>Power BI</span><span>Advanced DAX</span><span>Power Query</span><span>Tableau</span><span>Excel</span><span>Financial Dashboards</span><span>KPI Reporting</span><span>MySQL</span><span>Oracle 10G</span><span>SSMS</span><span>Jupyter / Colab</span></div>
+          </article>
+          <article class="tech-group reveal">
+            <h3>AI &amp; Modern Web</h3>
+            <div class="tech-pills" aria-label="AI and modern web technologies"><span>Next.js</span><span>React</span><span>Three.js</span><span>GSAP</span><span>Vercel</span><span>Supabase</span><span>AI APIs</span><span>Generative AI</span><span>Automation</span></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="section-shell credentials" id="credentials" aria-labelledby="credentials-title">
-      <div class="v7-chapter" data-v7-scene="credentials" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 09</span><strong>Credentials</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/credentials.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>07</span> Credentials</div>
-      <div class="credentials-grid">
-        <div class="section-heading reveal">
-          <p class="kicker">Certifications & Education</p>
-          <h2 id="credentials-title">Built on continuous <span class="headline-orange">learning</span> <span class="headline-blue">and delivery.</span></h2>
-        </div>
+    <section class="section-canyon section-odd section-shell credentials" id="credentials" aria-labelledby="credentials-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">09 · Qualifications</p>
+        <h2 id="credentials-title" class="reveal">Credentials.</h2>
 
         <div class="credential-list">
           <article class="credential-card reveal">
             <span class="credential-type">Certification</span>
             <h3>Sitecore 10 .NET Developer Certification</h3>
-            <p>Professional certification validating expertise in building scalable enterprise digital experiences on the Sitecore Experience Platform, including Helix architecture principles.</p>
+            <p>Professional certification validating expertise in building scalable enterprise experiences on Sitecore, including Helix architecture principles.</p>
           </article>
 
           <article class="credential-card reveal">
             <span class="credential-type">Certification</span>
             <h3>Power BI — Advanced DAX &amp; Power Query</h3>
-            <p>Certified proficiency in advanced Data Analysis Expressions (DAX) and Power Query (M Code) for scalable Business Intelligence solutions in Power BI.</p>
+            <p>Certified proficiency in analytical expressions and data shaping workflows for scalable business intelligence reporting.</p>
           </article>
 
           <article class="credential-card reveal">
@@ -375,32 +375,34 @@
           <article class="credential-card reveal">
             <span class="credential-type">Knowledge Sharing</span>
             <h3>Enterprise CMS Training</h3>
-            <p>Conducted technical and operational CMS training sessions for enterprise clients to ensure long-term content platform autonomy.</p>
+            <p>Delivered hands-on operational training sessions enabling client teams to manage enterprise publishing autonomously.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section-shell v4-faq" id="questions" aria-labelledby="faq-title">
-      <div class="v7-chapter" data-v7-scene="questions" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 10</span><strong>Questions &amp; answers</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/questions.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-heading reveal"><p class="kicker">Common questions</p><h2 id="faq-title">Before we <span class="headline-blue">build.</span></h2><p>What to expect when exploring a new digital project.</p></div>
-      <div class="v4-faq-list">
-        <details><summary>What kinds of projects can we discuss?</summary><p>Enterprise CMS engineering, interactive data dashboards, custom SaaS, AI appointment workflows and creative video editing.</p></details>
-        <details><summary>Can I see how the AI receptionist works?</summary><p>Yes, test the interactive simulation in the <a href="#ai-experience">AI receptionist lab</a> above.</p></details>
-        <details><summary>Can we integrate with existing systems?</summary><p>Yes. We can review your existing platforms, APIs, security requirements and workflows before finalizing scope.</p></details>
-        <details><summary>How do I get in touch?</summary><p>Use the <a href="/contact#project-form">Let’s Talk form</a> to share your project objectives and timeline.</p></details>
+    <section class="section-canyon section-even section-shell v4-faq" id="questions" aria-labelledby="faq-title">
+      <div class="section-frame glass-panel">
+        <p class="eyebrow reveal">10 · Common Questions</p>
+        <h2 id="faq-title" class="reveal">Questions.</h2>
+        <p class="reveal">What to expect when scoping a new digital build or consulting engagement.</p>
+
+        <div class="v4-faq-list">
+          <details><summary>What kinds of projects can we discuss?</summary><p>Enterprise CMS engineering, interactive data dashboards, custom SaaS, AI appointment workflows and creative video editing.</p></details>
+          <details><summary>Can I see how the AI receptionist works?</summary><p>Yes, test the interactive simulation in the <a href="#ai-experience">AI receptionist lab</a> above.</p></details>
+          <details><summary>Can we integrate with existing systems?</summary><p>Yes. We review your existing platforms, APIs, security constraints and workflows before locking scope.</p></details>
+          <details><summary>How do I get in touch?</summary><p>Use the <a href="/contact#project-form">Let’s Talk form</a> to share your project objectives and timeline.</p></details>
+        </div>
       </div>
     </section>
 
-    <section class="section-shell contact" id="contact" aria-labelledby="contact-title">
-      <div class="v7-chapter" data-v7-scene="contact" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 11</span><strong>Start a conversation</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/contact.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="contact-card reveal">
-        <div>
-          <p class="kicker">Start a Conversation</p>
-          <h2 id="contact-title"><span data-cms="home.ctaPrefix">Have an idea? Take it from</span> <span class="headline-orange" data-cms="home.ctaOrange">concept</span> <span class="headline-blue" data-cms="home.ctaBlue">to launch.</span></h2>
-          <p data-cms="home.ctaBody">Bring the brief, the challenge or the rough idea—you’ll get a clear plan, joined-up execution and a finished result built around your goals.</p>
-        </div>
-        <div class="contact-actions">
+    <section class="section-canyon section-finale section-shell contact" id="contact" aria-labelledby="contact-title">
+      <div class="section-frame">
+        <p class="eyebrow reveal">11 · Finale</p>
+        <h2 id="contact-title" class="reveal">Contact.</h2>
+        <p class="reveal" data-cms="home.ctaBody">Bring the brief, the challenge or the rough idea—you’ll get a clear plan, joined-up execution and a finished result built around your goals.</p>
+
+        <div class="contact-actions reveal">
           <a class="button button-primary" href="/contact#project-form">Let’s Talk</a>
           <div class="social-row" aria-label="Direct contact options">
             <a class="social-button" data-contact-link="email" href="mailto:bilalfaheem47@gmail.com">Email</a>
@@ -412,23 +414,32 @@
   </main>
 
   <footer class="footer section-shell">
-    <div class="v7-chapter" data-v7-scene="footer" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 12</span><strong>End of experience</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/footer.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-    <div class="footer-brand">
-      <span class="brand-mark">SB</span>
-      <div><strong>Syed Bilal Faheem</strong><span>Software · Data · AI · Media</span></div>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark">SB</span>
+        <div>
+          <strong>Syed Bilal Faheem</strong>
+          <span>Software · Data · AI · Media</span>
+        </div>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="#stats">Impact</a>
+        <a href="#ai-experience">AI Lab</a>
+        <a href="#about">About</a>
+        <a href="#expertise">Expertise</a>
+        <a href="#projects">Work</a>
+        <a href="#services">Services</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Toolkit</a>
+        <a href="#credentials">Credentials</a>
+        <a href="#questions">FAQ</a>
+        <a href="/contact#project-form">Let’s Talk</a>
+      </nav>
     </div>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="/">Home</a>
-      <a href="#about">About</a>
-      <a href="#expertise">Expertise</a>
-      <a href="#projects">Portfolio</a>
-      <a href="#services">Services</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Technology</a>
-      <a href="#credentials">Credentials</a>
-      <a href="/contact#project-form">Let’s Talk</a>
-    </nav>
-    <p>© <span id="year"></span> Syed Bilal. All rights reserved.</p>
+
+    <p class="footer-copy">© <span id="year"></span> Syed Bilal Faheem. All rights reserved.</p>
   </footer>
 
   <div class="toast" role="status" aria-live="polite"></div>

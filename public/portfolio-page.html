@@ -4,21 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Portfolio of Syed Bilal Faheem — enterprise Sitecore projects, Power BI dashboards, AI-powered web applications and creative media work." />
-  <meta name="theme-color" content="#08080C" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Portfolio — Syed Bilal Faheem" />
   <meta property="og:description" content="Enterprise web development, Power BI, AI applications and media production by Syed Bilal Faheem." />
   <title>Portfolio — Syed Bilal Faheem</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="portfolio-page">
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <div class="ambient ambient-orange" aria-hidden="true"></div>
-  <div class="ambient ambient-blue" aria-hidden="true"></div>
-  <div class="ambient ambient-center" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="top">
     <a class="brand" href="/" aria-label="Syed Bilal home">
       <span class="brand-mark">SB</span>
@@ -28,30 +25,51 @@
       </span>
     </a>
 
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
-      <span></span><span></span>
-    </button>
-
-    <nav class="nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="/#about">About</a>
-      <a href="/#expertise">Expertise</a>
-      <a class="active" href="/portfolio#media-work" aria-current="page">Portfolio</a>
-      <a href="/services#services">Services</a>
-      <a href="/awards#achievements">Awards</a>
-      <a href="/#experience">Experience</a>
-      <a href="/#credentials">Credentials</a>
-      <a class="nav-cta" href="/contact#project-form">Let’s Talk</a>
-    </nav>
+    <div class="header-controls">
+      <button class="motion-toggle-pill" type="button" data-motion-toggle aria-label="Pause 3D motion" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 12h2M9 7v10M14 4v16M19 9v6" />
+        </svg>
+      </button>
+      <button class="menu-pill" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu-overlay">
+        <span>MENU</span>
+        <span class="menu-pill-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
   </header>
 
+  <nav class="menu-overlay" id="site-menu-overlay" aria-label="Full navigation" aria-hidden="true">
+    <div class="menu-overlay-top">
+      <span class="eyebrow">Navigation</span>
+      <button class="menu-pill menu-close-pill" type="button" aria-label="Close navigation menu">CLOSE</button>
+    </div>
+
+    <div class="menu-overlay-nav">
+      <a href="/">Home</a>
+      <a href="/#stats">Impact</a>
+      <a href="/#ai-experience">AI Lab</a>
+      <a href="/#about">About</a>
+      <a href="/#expertise">Expertise</a>
+      <a href="/#projects">Work</a>
+      <a href="/#services">Services</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#skills">Toolkit</a>
+      <a href="/#credentials">Credentials</a>
+      <a href="/#questions">FAQ</a>
+      <a href="/contact#project-form">Let’s Talk</a>
+    </div>
+
+    <div class="menu-overlay-meta">
+      <span>Karachi, Pakistan · Remote &amp; GCC</span>
+      <span>bilalfaheem47@gmail.com</span>
+    </div>
+  </nav>
+
   <main id="main">
-    <section class="portfolio-hero section-shell" aria-labelledby="portfolio-title">
-      <div class="v7-chapter" data-v7-scene="portfolio" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 01</span><strong>Selected work</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/portfolio.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="portfolio-hero-grid">
+    <section class="portfolio-hero section-shell" aria-labelledby="portfolio-title">      <div class="portfolio-hero-grid">
         <div class="portfolio-hero-copy">
           <p class="eyebrow reveal" data-cms="portfolio.eyebrow">PORTFOLIO · SELECTED WORK</p>
-          <h1 id="portfolio-title" class="reveal"><span data-cms="portfolio.titlePrefix">Work shaped by</span> <span class="headline-orange" data-cms="portfolio.titleOrange">engineering, data &amp; AI</span> <span class="headline-blue" data-cms="portfolio.titleBlue">&amp; creativity.</span></h1>
+          <h1 id="portfolio-title" class="reveal"><span data-cms="portfolio.titlePrefix">Work shaped by</span> <span data-cms="portfolio.titleOrange">engineering, data &amp; AI</span> <span data-cms="portfolio.titleBlue">&amp; creativity.</span></h1>
           <p class="hero-lead reveal" data-cms="portfolio.lead">A cross-disciplinary collection of enterprise Sitecore delivery, Power BI analytics, independent intelligent applications and creative media work.</p>
           <div class="credibility-strip reveal">
             <span>8+ Enterprise Projects</span>
@@ -72,13 +90,11 @@
       </div>
     </section>
 
-    <section class="section-shell portfolio-section" id="media-work" aria-labelledby="media-portfolio-title">
-      <div class="v7-chapter" data-v7-scene="media" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 02</span><strong>Media production</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/media.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>01</span> Creative Media Portfolio</div>
+    <section class="section-shell portfolio-section" id="media-work" aria-labelledby="media-portfolio-title">      <div class="section-index reveal"><span>01</span> Creative Media Portfolio</div>
       <div class="section-heading portfolio-intro reveal">
         <div>
           <p class="kicker">Video Editing & Media</p>
-          <h2 id="media-portfolio-title">Stories designed for <span class="headline-orange">attention &amp; pace</span> <span class="headline-blue">&amp; impact.</span></h2>
+          <h2 id="media-portfolio-title">Stories designed for <span >attention &amp; pace</span> <span >&amp; impact.</span></h2>
         </div>
         <p>My media work spans long-form YouTube editing, short-form social content, reels, color finishing and sound-focused post-production. Project thumbnails below are intentionally ready for replacement through the future Admin Panel.</p>
       </div>
@@ -131,13 +147,11 @@
       </div>
     </section>
 
-    <section class="section-shell portfolio-section bi-showcase" id="power-bi" aria-labelledby="bi-title">
-      <div class="v7-chapter" data-v7-scene="analytics" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 03</span><strong>Data in motion</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/analytics.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>02</span> Power BI &amp; Analytics</div>
+    <section class="section-shell portfolio-section bi-showcase" id="power-bi" aria-labelledby="bi-title">      <div class="section-index reveal"><span>02</span> Power BI &amp; Analytics</div>
       <div class="section-heading portfolio-intro reveal">
         <div>
           <p class="kicker">Business Intelligence</p>
-          <h2 id="bi-title">Dashboards that turn raw data into <span class="headline-orange">clear</span> <span class="headline-blue">decisions.</span></h2>
+          <h2 id="bi-title">Dashboards that turn raw data into <span >clear</span> <span >decisions.</span></h2>
         </div>
         <p>Selected Power BI visuals covering workforce analytics, compensation metrics, sales forecasting, time intelligence and stock-market analysis. Click any dashboard to inspect it in a larger view.</p>
       </div>
@@ -165,13 +179,11 @@
       </div>
     </section>
 
-    <section class="section-shell portfolio-section enterprise-showcase" id="enterprise" aria-labelledby="enterprise-title">
-      <div class="v7-chapter" data-v7-scene="enterprise" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 04</span><strong>Enterprise architecture</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/enterprise.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>03</span> Enterprise Projects</div>
+    <section class="section-shell portfolio-section enterprise-showcase" id="enterprise" aria-labelledby="enterprise-title">      <div class="section-index reveal"><span>03</span> Enterprise Projects</div>
       <div class="section-heading portfolio-intro reveal">
         <div>
           <p class="kicker">Middle East &amp; GCC</p>
-          <h2 id="enterprise-title">Contributing to digital platforms for <span class="headline-orange">recognized</span> <span class="headline-blue">organizations.</span></h2>
+          <h2 id="enterprise-title">Contributing to digital platforms for <span >recognized</span> <span >organizations.</span></h2>
         </div>
         <p>Selected Sitecore and .NET delivery across automotive, government, culture, sustainability, healthcare and enterprise platforms.</p>
       </div>
@@ -190,13 +202,11 @@
       <p class="enterprise-credit-note reveal">These are organizations and platforms I contributed to through my professional roles. They are presented as project experience—not as independently owned client relationships.</p>
     </section>
 
-    <section class="section-shell portfolio-section product-showcase" id="digital-products" aria-labelledby="products-title">
-      <div class="v7-chapter" data-v7-scene="product" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 05</span><strong>Digital products</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/product.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="section-index reveal"><span>04</span> AI &amp; Web Products</div>
+    <section class="section-shell portfolio-section product-showcase" id="digital-products" aria-labelledby="products-title">      <div class="section-index reveal"><span>04</span> AI &amp; Web Products</div>
       <div class="section-heading portfolio-intro reveal">
         <div>
           <p class="kicker">Independent Development</p>
-          <h2 id="products-title">Practical products powered by <span class="headline-orange">modern web</span> <span class="headline-blue">&amp; AI.</span></h2>
+          <h2 id="products-title">Practical products powered by <span >modern web</span> <span >&amp; AI.</span></h2>
         </div>
         <p>Independent applications that combine web development, analytics, intelligent logic and modern deployment workflows.</p>
       </div>
@@ -207,12 +217,10 @@
       </div>
     </section>
 
-    <section class="section-shell contact portfolio-contact" id="contact" aria-labelledby="portfolio-contact-title">
-      <div class="v7-chapter" data-v7-scene="contact" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 06</span><strong>Start a conversation</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/contact.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-      <div class="contact-card reveal">
+    <section class="section-shell contact portfolio-contact" id="contact" aria-labelledby="portfolio-contact-title">      <div class="contact-card reveal">
         <div>
           <p class="kicker">Have a project in mind?</p>
-          <h2 id="portfolio-contact-title">Let’s create something <span class="headline-orange">useful &amp; intelligent</span> <span class="headline-blue">&amp; memorable.</span></h2>
+          <h2 id="portfolio-contact-title">Let’s create something <span >useful &amp; intelligent</span> <span >&amp; memorable.</span></h2>
           <p>From enterprise CMS platforms and Power BI dashboards to AI-powered applications and media production, I’m interested in projects where technology and outcomes matter.</p>
         </div>
         <div class="contact-actions">
@@ -224,11 +232,32 @@
   </main>
 
   <footer class="footer section-shell">
-      <div class="v7-chapter" data-v7-scene="footer" aria-hidden="true"><div class="v7-chapter-copy"><span>SPATIAL PORTFOLIO / 07</span><strong>End of experience</strong><i></i></div><div class="v7-chapter-visual"><img src="/assets/chapters/footer.svg" width="440" height="180" alt="" loading="lazy" decoding="async"><canvas></canvas></div></div>
-    <div class="footer-brand"><span class="brand-mark">SB</span><div><strong>Syed Bilal</strong><span>Software · Data · AI · Media</span></div></div>
-    <nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/services">Services</a><a href="/awards">Awards</a><a href="/contact">Contact</a></nav>
-    <p>© <span id="year"></span> Syed Bilal. All rights reserved.</p>
-    <a href="#top">Back to top ↑</a>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark">SB</span>
+        <div>
+          <strong>Syed Bilal Faheem</strong>
+          <span>Software · Data · AI · Media</span>
+        </div>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="/#stats">Impact</a>
+        <a href="/#ai-experience">AI Lab</a>
+        <a href="/#about">About</a>
+        <a href="/#expertise">Expertise</a>
+        <a href="/#projects">Work</a>
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#skills">Toolkit</a>
+        <a href="/#credentials">Credentials</a>
+        <a href="/#questions">FAQ</a>
+        <a href="/contact#project-form">Let’s Talk</a>
+      </nav>
+    </div>
+
+    <p class="footer-copy">© <span id="year"></span> Syed Bilal Faheem. All rights reserved.</p>
   </footer>
 
   <div class="portfolio-lightbox" id="portfolio-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lightbox-title">
