@@ -6,7 +6,7 @@ import {
 import {
   deleteMediaObject,
   insertRow,
-  isSupabaseAdminConfigured,
+  isMediaStorageConfigured,
   uploadMediaObject
 } from '../../../../lib/supabase';
 
@@ -42,8 +42,8 @@ export async function POST(request) {
   if (!admin) {
     return jsonNoStore({ error: 'Unauthorized: admin session required.' }, { status: 401 });
   }
-  if (!isSupabaseAdminConfigured()) {
-    return jsonNoStore({ error: 'Supabase Storage is not configured yet.' }, { status: 503 });
+  if (!isMediaStorageConfigured()) {
+    return jsonNoStore({ error: 'Media storage is not configured (set Supabase keys or BLOB_READ_WRITE_TOKEN).' }, { status: 503 });
   }
 
   let form;

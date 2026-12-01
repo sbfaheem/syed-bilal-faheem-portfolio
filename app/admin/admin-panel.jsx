@@ -246,7 +246,7 @@ export default function AdminPanel({ initialEmail = '' }) {
 
       {!configured && !loading && (
         <div className="admin-status error" role="status">
-          Read-only fallback active: server Supabase environment variables are missing. See `ADMIN_SETUP.md` to enable writes.
+          Read-only fallback active: connect Vercel Postgres / Neon (`DATABASE_URL`) or add Supabase env vars in Vercel Project Settings, then redeploy to enable Save Changes.
         </div>
       )}
 

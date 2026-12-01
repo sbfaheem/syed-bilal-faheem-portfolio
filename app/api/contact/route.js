@@ -4,7 +4,7 @@ import {
   jsonNoStore,
   verifyCsrfOrigin
 } from '../../../lib/auth';
-import { insertRow, isSupabaseAdminConfigured } from '../../../lib/supabase';
+import { insertRow, isCmsWriteConfigured } from '../../../lib/supabase';
 import { contactInquiryInputSchema, formatZodErrors } from '../../../lib/validation';
 
 export async function POST(request) {
@@ -35,7 +35,7 @@ export async function POST(request) {
     );
   }
 
-  if (isSupabaseAdminConfigured()) {
+  if (isCmsWriteConfigured()) {
     await insertRow('contact_inquiries', {
       ...parsed.data,
       is_read: false,

@@ -10,7 +10,7 @@ import {
   batchReorderRows,
   deleteRow,
   insertRow,
-  isSupabaseAdminConfigured,
+  isCmsWriteConfigured,
   selectRows,
   updateRow
 } from '../../../../lib/supabase';
@@ -82,7 +82,7 @@ export async function GET() {
     return jsonNoStore({ error: 'Unauthorized: sign in as an allowlisted admin.' }, { status: 401 });
   }
 
-  if (!isSupabaseAdminConfigured()) {
+  if (!isCmsWriteConfigured()) {
     const fb = getFallbackBundle();
     return jsonNoStore(
       { ok: true, email: admin.email, ...fb },
@@ -125,8 +125,11 @@ export async function POST(request) {
   if (!admin) {
     return jsonNoStore({ error: 'Unauthorized.' }, { status: 401 });
   }
-  if (!isSupabaseAdminConfigured()) {
-    return jsonNoStore({ error: 'Supabase service role key is not configured.' }, { status: 503 });
+  if (!isCmsWriteConfigured()) {
+    return jsonNoStore(
+      { error: 'No database is connected on Vercel yet. Attach Postgres (DATABASE_URL) in Vercel Storage or add Supabase env vars per ADMIN_SETUP.md.' },
+      { status: 503 }
+    );
   }
 
   let body;
@@ -206,8 +209,11 @@ export async function PATCH(request) {
   if (!admin) {
     return jsonNoStore({ error: 'Unauthorized.' }, { status: 401 });
   }
-  if (!isSupabaseAdminConfigured()) {
-    return jsonNoStore({ error: 'Supabase service role key is not configured.' }, { status: 503 });
+  if (!isCmsWriteConfigured()) {
+    return jsonNoStore(
+      { error: 'No database is connected on Vercel yet. Attach Postgres (DATABASE_URL) in Vercel Storage or add Supabase env vars per ADMIN_SETUP.md.' },
+      { status: 503 }
+    );
   }
 
   let body;
@@ -287,8 +293,11 @@ export async function DELETE(request) {
   if (!admin) {
     return jsonNoStore({ error: 'Unauthorized.' }, { status: 401 });
   }
-  if (!isSupabaseAdminConfigured()) {
-    return jsonNoStore({ error: 'Supabase service role key is not configured.' }, { status: 503 });
+  if (!isCmsWriteConfigured()) {
+    return jsonNoStore(
+      { error: 'No database is connected on Vercel yet. Attach Postgres (DATABASE_URL) in Vercel Storage or add Supabase env vars per ADMIN_SETUP.md.' },
+      { status: 503 }
+    );
   }
 
   const { searchParams } = new URL(request.url);
