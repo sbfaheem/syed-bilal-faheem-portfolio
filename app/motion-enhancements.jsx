@@ -3,170 +3,176 @@
 import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { initPortfolioScroll } from '../public/scroll-effects.js';
 
 const CanyonDescent = dynamic(() => import('./canyon-descent'), {
   ssr: false
 });
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export default function MotionEnhancements() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || isAdmin) return undefined;
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let lenis = null;
-    let tickerFn = null;
-    let scrollTriggerInstance = null;
-    const beatTriggers = [];
+    let cancelled = false;
+    let cleanupFn = null;
 
-    // Zero React state updates on scroll — write strictly to a ref-backed global store
-    const syncProgress = (progress) => {
-      window.__canyonScrollTarget = Math.max(0, Math.min(1, progress));
-    };
+    Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+      import('lenis'),
+      import('../public/scroll-effects.js')
+    ]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }, { initPortfolioScroll }]) => {
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-    const killBeats = () => {
-      while (beatTriggers.length) {
-        beatTriggers.pop()?.kill();
-      }
-    };
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let lenis = null;
+      let tickerFn = null;
+      let scrollTriggerInstance = null;
+      const beatTriggers = [];
 
-    const setupBeats = (reduced) => {
-      killBeats();
-      const sections = [...document.querySelectorAll('main .section-shell')];
-      sections.forEach((section) => {
-        const title = section.querySelector('.beat-title');
-        const body = section.querySelector('.beat-body');
-        const targets = [title, body].filter(Boolean);
-        if (!targets.length) return;
+      const syncProgress = (progress) => {
+        window.__canyonScrollTarget = Math.max(0, Math.min(1, progress));
+      };
 
-        // Opacity & transform ONLY (no blur animation during scroll)
-        if (reduced || section.id === 'hero') {
-          gsap.set(targets, { opacity: 1, y: 0, clearProps: 'transform' });
+      const killBeats = () => {
+        while (beatTriggers.length) {
+          beatTriggers.pop()?.kill();
+        }
+      };
+
+      const setupBeats = (reduced) => {
+        killBeats();
+        const sections = [...document.querySelectorAll('main .section-shell')];
+        sections.forEach((section) => {
+          const title = section.querySelector('.beat-title');
+          const body = section.querySelector('.beat-body');
+          const targets = [title, body].filter(Boolean);
+          if (!targets.length) return;
+
+          if (reduced || section.id === 'hero') {
+            gsap.set(targets, { opacity: 1, y: 0, clearProps: 'transform' });
+            return;
+          }
+
+          const rect = section.getBoundingClientRect();
+          const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.08;
+          if (!inView && rect.top >= window.innerHeight * 0.9) {
+            gsap.set(targets, { opacity: 0, y: 24 });
+          } else {
+            gsap.set(targets, { opacity: 1, y: 0 });
+          }
+
+          const st = ScrollTrigger.create({
+            trigger: section,
+            start: 'top 92%',
+            end: 'bottom top',
+            onEnter: () => {
+              gsap.fromTo(
+                targets,
+                { opacity: 0, y: 24 },
+                { opacity: 1, y: 0, duration: 0.72, ease: 'power3.out', stagger: 0.08, overwrite: true }
+              );
+            },
+            onEnterBack: () => {
+              gsap.fromTo(
+                targets,
+                { opacity: 0.5, y: -12 },
+                { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.08, overwrite: true }
+              );
+            },
+            onLeaveBack: () => {
+              gsap.to(targets, { opacity: 0, y: 24, duration: 0.3, ease: 'power2.in', overwrite: true });
+            }
+          });
+
+          beatTriggers.push(st);
+        });
+      };
+
+      const setupScrollWiring = () => {
+        const paused = document.body.classList.contains('modern-motion-off');
+        const reduced = motionQuery.matches || paused;
+        window.dispatchEvent(new CustomEvent('canyon:motion-toggle', { detail: { paused: reduced } }));
+
+        if (!scrollTriggerInstance) {
+          scrollTriggerInstance = ScrollTrigger.create({
+            id: 'canyon-descent-driver',
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+            onUpdate: (self) => syncProgress(self.progress)
+          });
+        }
+
+        setupBeats(reduced);
+
+        if (reduced) {
+          if (lenis) {
+            if (tickerFn) gsap.ticker.remove(tickerFn);
+            lenis.destroy();
+            lenis = null;
+            tickerFn = null;
+            window.__lenis = null;
+          }
           return;
         }
 
-        const rect = section.getBoundingClientRect();
-        const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.08;
-        if (!inView && rect.top >= window.innerHeight * 0.9) {
-          gsap.set(targets, { opacity: 0, y: 24 });
-        } else {
-          gsap.set(targets, { opacity: 1, y: 0 });
+        if (lenis) return;
+        try {
+          lenis = new Lenis({
+            lerp: 0.11,
+            wheelMultiplier: 1.0,
+            smoothWheel: true,
+            autoRaf: false
+          });
+
+          lenis.on('scroll', ScrollTrigger.update);
+          tickerFn = (time) => lenis?.raf(time * 1000);
+          gsap.ticker.add(tickerFn);
+          gsap.ticker.lagSmoothing(0);
+          window.__lenis = lenis;
+        } catch (err) {
+          console.warn('Lenis fallback to native scrolling:', err);
         }
+      };
 
-        const st = ScrollTrigger.create({
-          trigger: section,
-          start: 'top 92%',
-          end: 'bottom top',
-          onEnter: () => {
-            gsap.fromTo(
-              targets,
-              { opacity: 0, y: 24 },
-              { opacity: 1, y: 0, duration: 0.72, ease: 'power3.out', stagger: 0.08, overwrite: true }
-            );
-          },
-          onEnterBack: () => {
-            gsap.fromTo(
-              targets,
-              { opacity: 0.5, y: -12 },
-              { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.08, overwrite: true }
-            );
-          },
-          onLeaveBack: () => {
-            gsap.to(targets, { opacity: 0, y: 24, duration: 0.3, ease: 'power2.in', overwrite: true });
-          }
-        });
+      setupScrollWiring();
+      const cleanupPortfolio = initPortfolioScroll();
 
-        beatTriggers.push(st);
-      });
-    };
+      const refreshTriggers = () => ScrollTrigger.refresh();
+      document.fonts?.ready.then(refreshTriggers);
+      window.addEventListener('canyon:webgl-ready', refreshTriggers);
 
-    const setupScrollWiring = () => {
-      const paused = document.body.classList.contains('modern-motion-off');
-      const reduced = motionQuery.matches || paused;
-      window.dispatchEvent(new CustomEvent('canyon:motion-toggle', { detail: { paused: reduced } }));
+      const onChange = () => setupScrollWiring();
+      motionQuery.addEventListener('change', onChange);
+      const classObserver = new MutationObserver(onChange);
+      classObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-      if (!scrollTriggerInstance) {
-        scrollTriggerInstance = ScrollTrigger.create({
-          id: 'canyon-descent-driver',
-          trigger: document.documentElement,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          onUpdate: (self) => syncProgress(self.progress)
-        });
-      }
-
-      setupBeats(reduced);
-
-      if (reduced) {
+      cleanupFn = () => {
+        window.removeEventListener('canyon:webgl-ready', refreshTriggers);
+        motionQuery.removeEventListener('change', onChange);
+        classObserver.disconnect();
+        cleanupPortfolio?.();
+        killBeats();
+        if (tickerFn) gsap.ticker.remove(tickerFn);
         if (lenis) {
-          if (tickerFn) gsap.ticker.remove(tickerFn);
           lenis.destroy();
-          lenis = null;
-          tickerFn = null;
           window.__lenis = null;
         }
-        return;
-      }
-
-      if (lenis) return;
-      try {
-        lenis = new Lenis({
-          lerp: 0.11,
-          wheelMultiplier: 1.0,
-          smoothWheel: true,
-          autoRaf: false
-        });
-
-        lenis.on('scroll', ScrollTrigger.update);
-        tickerFn = (time) => lenis?.raf(time * 1000);
-        gsap.ticker.add(tickerFn);
-        gsap.ticker.lagSmoothing(0);
-        window.__lenis = lenis;
-      } catch (err) {
-        console.warn('Lenis fallback to native scrolling:', err);
-      }
-    };
-
-    setupScrollWiring();
-    const cleanupPortfolio = initPortfolioScroll();
-
-    const refreshTriggers = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refreshTriggers);
-    window.addEventListener('canyon:webgl-ready', refreshTriggers);
-    window.addEventListener('portfolio:cms-ready', refreshTriggers);
-
-    const onChange = () => setupScrollWiring();
-    motionQuery.addEventListener('change', onChange);
-    const classObserver = new MutationObserver(onChange);
-    classObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        scrollTriggerInstance?.kill();
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      };
+    });
 
     return () => {
-      window.removeEventListener('canyon:webgl-ready', refreshTriggers);
-      window.removeEventListener('portfolio:cms-ready', refreshTriggers);
-      motionQuery.removeEventListener('change', onChange);
-      classObserver.disconnect();
-      cleanupPortfolio?.();
-      killBeats();
-      if (tickerFn) gsap.ticker.remove(tickerFn);
-      if (lenis) {
-        lenis.destroy();
-        window.__lenis = null;
-      }
-      scrollTriggerInstance?.kill();
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      cancelled = true;
+      cleanupFn?.();
     };
-  }, [pathname]);
+  }, [pathname, isAdmin]);
 
   return isAdmin ? null : <CanyonDescent />;
 }

@@ -1,11 +1,27 @@
 import MotionEnhancements from './motion-enhancements';
 import ClientScripts from './client-scripts';
+import { getSiteSettings } from '../lib/content';
 
-export const metadata = {
-  title: 'Syed Bilal Faheem | AI Automation, SaaS & Software Engineer',
-  description: 'Explore AI appointment receptionists, custom SaaS, enterprise Sitecore development, Power BI and creative media by Syed Bilal Faheem.',
-  icons: { icon: '/assets/favicon.svg' }
-};
+export async function generateMetadata() {
+  const settings = await getSiteSettings();
+  return {
+    title: settings.site_title || 'Syed Bilal Faheem | AI Automation, SaaS & Software Engineer',
+    description:
+      settings.meta_description ||
+      'Explore AI appointment receptionists, custom SaaS, enterprise Sitecore development, Power BI and creative media by Syed Bilal Faheem.',
+    icons: { icon: settings.favicon_url || '/assets/favicon.svg' },
+    openGraph: settings.og_image_url
+      ? {
+          title: settings.site_title,
+          description: settings.meta_description,
+          images: [{ url: settings.og_image_url }]
+        }
+      : {
+          title: settings.site_title,
+          description: settings.meta_description
+        }
+  };
+}
 
 export const viewport = {
   width: 'device-width',
@@ -26,8 +42,8 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body>
-        {children}
         <MotionEnhancements />
+        {children}
         <ClientScripts />
       </body>
     </html>

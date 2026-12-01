@@ -84,9 +84,13 @@ if (home.includes('id="questions"')) {
 }
 
 for (const file of [
-  'app/admin/page.jsx', 'app/admin/admin-panel.jsx', 'app/api/admin/route.js',
-  'app/api/site-content/route.js', 'app/api/media/[key]/route.js',
-  'db/index.js', 'lib/html-page.js', '.env.example', 'vercel.json'
+  'app/admin/page.jsx', 'app/admin/admin-panel.jsx', 'app/admin/login/page.jsx',
+  'app/api/admin/auth/login/route.js', 'app/api/admin/auth/logout/route.js',
+  'app/api/admin/content/route.js', 'app/api/admin/upload/route.js', 'app/api/contact/route.js',
+  'app/api/site-content/route.js', 'lib/content.js', 'lib/auth.js', 'lib/supabase.js', 'lib/validation.js',
+  'supabase/migrations/202612010001_portfolio_cms_schema.sql',
+  'supabase/migrations/202612010002_rls_and_storage.sql',
+  'scripts/seed.mjs', 'ADMIN_SETUP.md', '.env.example', 'vercel.json', 'public/robots.txt'
 ]) await access(path.join(root, file));
 
 const portfolio = await readFile(path.join(root, 'public/portfolio-page.html'), 'utf8');
@@ -120,9 +124,13 @@ for (const [key, category] of Object.entries({ software: 'Software Projects', da
   if (!contact.includes(`value="${category}"`)) throw new Error(`Missing contact category ${category}`);
 }
 
+const sectionConfig = await readFile(path.join(root, 'app/admin/components/section-config.js'), 'utf8');
+for (const sectionName of ['Hero', 'Impact', 'Intelligence', 'About', 'Expertise', 'Work', 'Services', 'Experience', 'Stack', 'Credentials', 'Contact', 'Site Settings']) {
+  if (!sectionConfig.includes(`'${sectionName}'`)) throw new Error(`Admin sidebar is missing ${sectionName}`);
+}
 const admin = await readFile(path.join(root, 'app/admin/admin-panel.jsx'), 'utf8');
-for (const capability of ['Page Text', 'Services', 'Awards', 'Portfolio', 'Contact & Social', 'Images', 'Themes', 'Security', 'Admin@123']) {
-  if (!admin.includes(capability)) throw new Error(`Admin Panel is missing ${capability}`);
+if (!admin.includes('/api/admin/content') || !admin.includes('/admin/login')) {
+  throw new Error('Admin Panel must use authenticated /api/admin/content and /admin/login.');
 }
 
 // Verify R3F 3D Canyon Descent & safeguards

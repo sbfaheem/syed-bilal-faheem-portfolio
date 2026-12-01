@@ -1,7 +1,7 @@
 // Progressive enhancements: Round Motion Toggle, AI Appointment Receptionist Demo,
 // Tech Stack Filters, Counters, and Monochrome Voice Visualizer.
 
-const industries = {
+const defaultIndustries = {
   healthcare: { name: 'hospital', services: ['General consultation', 'Follow-up visit'] },
   dental: { name: 'dental clinic', services: ['Dental check-up', 'Teeth cleaning'] },
   aesthetic: { name: 'aesthetic clinic', services: ['Skin consultation', 'Treatment consultation'] },
@@ -119,11 +119,20 @@ export function initNextGeneration(header) {
   // Interactive AI Receptionist Simulation
   const demo = main.querySelector('[data-receptionist-demo]');
   if (demo) {
+    let industries = defaultIndustries;
+    if (demo.dataset.industriesJson) {
+      try {
+        const parsed = JSON.parse(demo.dataset.industriesJson);
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) {
+          industries = parsed;
+        }
+      } catch {}
+    }
     const log = demo.querySelector('.next-chat');
     const choices = demo.querySelector('.next-choices');
     const status = demo.querySelector('[data-demo-state]');
     const tabs = [...demo.querySelectorAll('[data-industry]')];
-    let industry = 'healthcare';
+    let industry = Object.keys(industries)[0] || 'healthcare';
     let service = '';
     let slot = '';
 

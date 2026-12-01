@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { requireAdminUser } from '../../lib/auth';
 import AdminPanel from './admin-panel';
 
 export const metadata = {
@@ -7,6 +9,10 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminPage() {
-  return <AdminPanel />;
+export default async function AdminPage() {
+  const admin = await requireAdminUser();
+  if (!admin) {
+    redirect('/admin/login');
+  }
+  return <AdminPanel initialEmail={admin.email} />;
 }

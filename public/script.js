@@ -139,6 +139,12 @@ projectContactForm?.addEventListener('submit', (event) => {
     message
   ].join('\n');
 
+  fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, phone, project_type: projectType, message })
+  }).catch(() => {});
+
   showToast('Opening your prepared email draft…');
   window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });

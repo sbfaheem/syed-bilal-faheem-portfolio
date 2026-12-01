@@ -67,15 +67,26 @@ export function initSpatialExperience(main) {
   listen(main, 'focusin', resetTilt, { passive: true });
   listen(fine, 'change', resetTilt);
 
+  const explorer = main.querySelector('#solutions');
+  let activeSolutions = solutions;
+  if (explorer?.dataset?.pathwaysJson) {
+    try {
+      const parsed = JSON.parse(explorer.dataset.pathwaysJson);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) {
+        activeSolutions = parsed;
+      }
+    } catch {}
+  }
+
   const stage = main.querySelector('[data-goal-scene]');
   const buttons = [...main.querySelectorAll('[data-goal]')];
   if (stage && buttons.length) {
     const select = (key) => {
-      const solution = solutions[key];
+      const solution = activeSolutions[key];
       if (!solution) return;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goal === key)));
       const sceneEl = stage.querySelector('.v3-scene');
-      if (sceneEl) sceneEl.setAttribute('data-shape', solution.shape);
+      if (sceneEl) sceneEl.setAttribute('data-shape', solution.shape || 'nexus');
       const coreEl = stage.querySelector('.v3-scene-core');
       if (coreEl) coreEl.textContent = solution.code;
       const titleEl = stage.querySelector('[data-goal-title]');
@@ -88,11 +99,14 @@ export function initSpatialExperience(main) {
         exploreEl.textContent = solution.label;
       }
       const contactEl = stage.querySelector('[data-goal-contact]');
-      if (contactEl) contactEl.href = `/contact?category=${key}#project-form`;
+      if (contactEl) {
+        contactEl.href = solution.primaryHref || `/contact?category=${key}#project-form`;
+        if (solution.primaryLabel) contactEl.textContent = solution.primaryLabel;
+      }
     };
 
     buttons.forEach((b) => listen(b, 'click', () => select(b.dataset.goal)));
-    select('ai');
+    select(Object.keys(activeSolutions)[0] || 'ai');
   }
 
   return () => {

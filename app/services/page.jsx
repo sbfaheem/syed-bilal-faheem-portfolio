@@ -1,12 +1,18 @@
+import { getPublishedPortfolioContent } from '../../lib/content';
 import { readPublicPageBody } from '../../lib/html-page';
+import { hydrateServicesHtml } from '../../lib/subpage-hydrate';
+
+export const revalidate = 3600;
 
 export const metadata = {
-  title: 'Video Editing Services — Syed Bilal Faheem',
-  description: 'YouTube editing, short-form reels, color grading, sound design and full channel management services by Syed Bilal Faheem.'
+  title: 'Software, Data, AI & Video Services — Syed Bilal Faheem',
+  description: 'Software, Data, AI Solutions and Video Editing services tailored to your scope.'
 };
 
-const servicesMarkup = readPublicPageBody('services-page.html');
+const baseMarkup = readPublicPageBody('services-page.html');
 
-export default function ServicesPage() {
-  return <div className="services-page" dangerouslySetInnerHTML={{ __html: servicesMarkup }} />;
+export default async function ServicesPage() {
+  const content = await getPublishedPortfolioContent();
+  const markup = hydrateServicesHtml(baseMarkup, content);
+  return <div className="services-page" dangerouslySetInnerHTML={{ __html: markup }} />;
 }
