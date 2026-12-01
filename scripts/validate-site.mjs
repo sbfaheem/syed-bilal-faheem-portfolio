@@ -27,6 +27,12 @@ for (const page of pages) {
   if (!html.includes('<meta name="theme-color" content="#000000" />')) {
     throw new Error(`${page} is missing pure-black theme color #000000.`);
   }
+  if (html.includes('Software · Data · AI · Media')) {
+    throw new Error(`${page} contains duplicate legacy tagline "Software · Data · AI · Media".`);
+  }
+  if (page !== 'public/home.html' && html.includes('SOFTWARE · DATA · AI SOLUTIONS · VIDEO EDITING')) {
+    throw new Error(`${page} must not duplicate the hero role pill string.`);
+  }
 }
 
 const stylesheet = await readFile(path.join(root, 'public/style.css'), 'utf8');
@@ -35,6 +41,7 @@ for (const token of [
   '--bg-shadow: #010204;',
   '--text: #ffffff;',
   '--text-body: rgba(255, 255, 255, 0.90);',
+  '--surface-role-pill: rgba(0, 0, 0, 0.55);',
   '--sphere-magenta-a: #d700fa;',
   '--sphere-blue: #2e8bff;',
   '--ring-lavender: #d9ccff;',
@@ -68,8 +75,8 @@ if ((home.match(/class="marquee-group"/g) ?? []).length !== 1) {
   throw new Error('Homepage must contain exactly one static marquee group.');
 }
 
-// Required interactive solution explorer & receptionist simulation markers + 11 section map
-for (const marker of ['id="hero"', 'id="stats"', 'id="ai-experience"', 'id="about"', 'id="expertise"', 'id="projects"', 'id="services"', 'id="experience"', 'id="skills"', 'id="credentials"', 'id="contact"', 'id="solutions"', 'data-orbit-canvas', 'data-goal="ai"', 'data-goal="software"', 'data-goal="data"', 'data-goal="video"', 'data-goal-contact', 'data-receptionist-demo', 'data-image-key="profile"']) {
+// Required interactive solution explorer & receptionist simulation markers + hero role pill + 11 section map
+for (const marker of ['hero-role-pill', 'AI SOLUTIONS', 'VIDEO EDITING', 'id="hero"', 'id="stats"', 'id="ai-experience"', 'id="about"', 'id="expertise"', 'id="projects"', 'id="services"', 'id="experience"', 'id="skills"', 'id="credentials"', 'id="contact"', 'id="solutions"', 'v3-orbit-svg', 'data-goal="ai"', 'data-goal="software"', 'data-goal="data"', 'data-goal="video"', 'data-goal-contact', 'data-receptionist-demo', 'data-image-key="profile"']) {
   if (!home.includes(marker)) throw new Error(`Missing interactive/section homepage marker: ${marker}`);
 }
 if (home.includes('id="questions"')) {
@@ -120,7 +127,7 @@ for (const capability of ['Page Text', 'Services', 'Awards', 'Portfolio', 'Conta
 
 // Verify R3F 3D Canyon Descent & safeguards
 const canyon = await readFile(path.join(root, 'app/canyon-descent.jsx'), 'utf8');
-for (const marker of ['@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'CatmullRomCurve3', 'Lightformer', 'MeshReflectorMaterial', 'Bloom', 'prefers-reduced-motion', 'dispose']) {
+for (const marker of ['@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'PerformanceMonitor', 'IntersectionObserver', 'visibilitychange', 'CatmullRomCurve3', 'Lightformer', 'MeshReflectorMaterial', 'Bloom', 'prefers-reduced-motion', 'dispose']) {
   if (!canyon.includes(marker)) throw new Error(`Canyon Descent 3D scene is missing safeguard/feature: ${marker}`);
 }
 

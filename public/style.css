@@ -14,13 +14,17 @@
   --rock-mid-2: #363739;
   --rock-spec: #e8eef5;
 
-  /* Surfaces (Intentional Subtle Translucent Black Glass Only) */
-  --surface-glass: rgba(1, 2, 4, 0.56);
-  --surface-glass-hover: rgba(1, 2, 4, 0.74);
-  --surface-panel: rgba(1, 2, 4, 0.68);
+  /* Surfaces (Solid Translucent Black Panels — No Scroll Blur Overhead) */
+  --surface-glass: rgba(0, 0, 0, 0.6);
+  --surface-glass-hover: rgba(0, 0, 0, 0.78);
+  --surface-panel: rgba(0, 0, 0, 0.72);
+  --surface-role-pill: rgba(0, 0, 0, 0.55);
   --surface-overlay: rgba(0, 0, 0, 0.94);
   --surface-subtle: rgba(255, 255, 255, 0.04);
   --surface-subtle-hover: rgba(255, 255, 255, 0.10);
+  --role-border-gradient: linear-gradient(110deg, #d700fa, #2e8bff, #c9b8ff, #ee43f1);
+  --role-shimmer-gradient: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, 0.22) 50%, transparent 78%);
+  --shadow-role-pill: 0 0 22px rgba(215, 0, 250, 0.18), 0 0 36px rgba(46, 139, 255, 0.14);
 
   /* Text & Hairlines (Monochrome White Only on UI) */
   --text: #ffffff;
@@ -69,6 +73,7 @@
   --text-h3: 18px;
   --text-body-size: 14.5px;
   --text-small: 13.5px;
+  --text-role-pill: clamp(12px, 0.86vw, 13px);
   --text-label: 11.5px;
 
   /* Measure & Line Height */
@@ -112,11 +117,12 @@
   --transition-base: 300ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-beat: 900ms cubic-bezier(0.16, 1, 0.3, 1);
   --max-width: 1440px;
-  --col-odd-left: 65vw;
+  --col-odd-left: 61vw;
   --col-even-left: 7vw;
   --col-width: min(440px, 32vw);
-  --col-lab-left: 56vw;
-  --col-lab-width: min(500px, 38vw);
+  --col-hero-width: min(520px, 36vw);
+  --col-lab-left: 60vw;
+  --col-lab-width: min(480px, 33vw);
 }
 
 /* =========================================================
@@ -134,7 +140,7 @@ html {
   font-family: var(--font-sans);
   font-size: var(--text-body-size);
   line-height: var(--leading-body);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -407,7 +413,6 @@ main,
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -437,7 +442,6 @@ main,
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
   color: var(--text);
   display: inline-grid;
   place-items: center;
@@ -627,9 +631,11 @@ main,
   display: flex;
   flex-direction: column;
   background: var(--bg-transparent);
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
 }
 
-/* Section 1: Hero (Right Side) */
+/* Section 1: Hero (Left Column ~7%, max ~38% width — clears central sphere) */
 .hero {
   min-height: 100svh;
   padding: var(--space-16) 0 var(--space-12);
@@ -641,9 +647,81 @@ main,
 }
 
 .hero-inner {
-  width: var(--col-width);
-  margin-left: var(--col-odd-left);
+  width: var(--col-hero-width);
+  max-width: 38vw;
+  margin-left: var(--col-even-left);
   background: var(--bg-transparent);
+}
+
+@keyframes roleShimmer {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+  20%,
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+.hero-role-pill {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-5);
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--surface-role-pill);
+  font-size: var(--text-role-pill);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  box-shadow: var(--shadow-role-pill);
+  overflow: hidden;
+  text-shadow: none;
+}
+
+.hero-role-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--role-border-gradient);
+  -webkit-mask: linear-gradient(var(--text) 0 0) content-box, linear-gradient(var(--text) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--text) 0 0) content-box, linear-gradient(var(--text) 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.hero-role-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--role-shimmer-gradient);
+  transform: translateX(-115%);
+  animation: roleShimmer 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.hero-role-pill .role-item {
+  white-space: nowrap;
+}
+
+.hero-role-pill .role-dot {
+  color: var(--ring-lavender);
+  font-weight: 600;
 }
 
 .hero-actions {
@@ -657,7 +735,7 @@ main,
 .scroll-cue {
   position: absolute;
   bottom: var(--space-6);
-  left: var(--col-odd-left);
+  left: var(--col-even-left);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -668,7 +746,8 @@ main,
 }
 
 /* Desktop Alternating Placement:
-   Odd sections -> right of center (~65% left edge)
+   Hero -> left (~7%)
+   Odd sections -> right of center (~61% left edge)
    Even sections -> left (~7% left edge) */
 @media (min-width: 960px) {
   .section-odd .section-frame {
@@ -681,14 +760,14 @@ main,
     margin-left: var(--col-even-left);
   }
 
-  .section-odd.next-experience .section-frame {
-    width: var(--col-lab-width);
-    margin-left: var(--col-lab-left);
-  }
-
-  .section-even.projects .section-frame {
+  .section-even.next-experience .section-frame {
     width: var(--col-lab-width);
     margin-left: var(--col-even-left);
+  }
+
+  .section-odd.projects .section-frame {
+    width: var(--col-lab-width);
+    margin-left: var(--col-lab-left);
   }
 }
 
@@ -714,13 +793,11 @@ main,
   margin-right: auto;
 }
 
-/* Shared Subtle Glass Panel for Dense Sections */
+/* Shared Translucent Black Panel for Dense Sections (Zero backdrop-filter during scroll) */
 .glass-panel {
   background: var(--surface-glass);
   border: 1px solid var(--hairline-soft);
   border-radius: var(--radius-panel);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
   padding: clamp(24px, 2.8vw, 36px);
   box-shadow: var(--shadow-glass);
 }
@@ -741,7 +818,6 @@ main,
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline-soft);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
 }
 
 .stat-card strong {
@@ -831,10 +907,23 @@ main,
   overflow: hidden;
 }
 
-.v3-scene canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
+.v3-orbit-svg {
+  width: 72px;
+  height: 72px;
+  color: var(--hairline);
+  transition: transform var(--transition-base), color var(--transition-base);
+}
+
+.v3-scene[data-shape="cube"] .v3-orbit-svg {
+  transform: rotate(30deg);
+}
+
+.v3-scene[data-shape="bars"] .v3-orbit-svg {
+  transform: rotate(-30deg) scale(1.06);
+}
+
+.v3-scene[data-shape="orbit"] .v3-orbit-svg {
+  transform: rotate(65deg);
 }
 
 .v3-scene-core {
@@ -1057,7 +1146,6 @@ main,
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline-soft);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
 }
 
 .about-profile img {
@@ -1092,7 +1180,6 @@ main,
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline-soft);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
 }
 
 .card-top {
@@ -1128,7 +1215,6 @@ main,
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline-soft);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1477,7 +1563,6 @@ main,
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline-soft);
   background: var(--surface-glass);
-  backdrop-filter: var(--blur-glass);
 }
 
 .portfolio-filter-row {
@@ -1658,9 +1743,10 @@ main,
   .hero-inner,
   .section-odd .section-frame,
   .section-even .section-frame,
-  .section-odd.next-experience .section-frame,
-  .section-even.projects .section-frame {
+  .section-even.next-experience .section-frame,
+  .section-odd.projects .section-frame {
     width: calc(100% - var(--space-8));
+    max-width: 100%;
     margin: 0 auto;
   }
 
@@ -1703,13 +1789,17 @@ main,
     display: none;
   }
 
-  .marquee-track.is-ready {
+  .marquee-track.is-ready,
+  .hero-role-pill::after {
     animation: none;
+    opacity: 0;
   }
 }
 
-body.modern-motion-off .marquee-track.is-ready {
+body.modern-motion-off .marquee-track.is-ready,
+body.modern-motion-off .hero-role-pill::after {
   animation: none;
+  opacity: 0;
 }
 
 body.modern-motion-off .canyon-cursor.is-active {

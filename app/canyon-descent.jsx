@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
-import { Bloom, DepthOfField, EffectComposer, Noise, Vignette } from '@react-three/postprocessing';
+import { Environment, Lightformer, MeshReflectorMaterial, PerformanceMonitor } from '@react-three/drei';
+import { Bloom, EffectComposer, Noise, Vignette } from '@react-three/postprocessing';
 
 const COLORS = {
   bg: '#000000',
-  rockBase: '#0b0c0e',
-  rockSpecA: '#e8eef5',
-  rockSpecB: '#d6dfeb',
-  pool: '#050505',
+  rockBase: '#030304',
+  rockSpecA: '#eef4ff',
+  rockSpecB: '#cfd8e4',
+  pool: '#040405',
   ringOuter: '#d9ccff',
   ringCore: '#ffffff',
   magentaA: '#d700fa',
@@ -21,6 +21,7 @@ const COLORS = {
   lavenderA: '#ded6fd',
   lavenderB: '#e1bafd',
   pink: '#fcbddc',
+  peach: '#f7c5b4',
   periwinkleA: '#a7bffd',
   periwinkleB: '#b4c9fe',
   electricBlue: '#2e8bff',
@@ -36,7 +37,6 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-// Fast deterministic integer hash (no Math.sin overhead in large loops)
 function hash3(x, y, z) {
   let h = (x | 0) * 374761393 + (y | 0) * 668265263 + (z | 0) * 1442695041;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -60,15 +60,13 @@ function noise2(x, y) {
   const n10 = hash2(ix + 1, iy);
   const n01 = hash2(ix, iy + 1);
   const n11 = hash2(ix + 1, iy + 1);
-  const nx0 = n00 + (n10 - n00) * ux;
-  const nx1 = n01 + (n11 - n01) * ux;
-  return nx0 + (nx1 - nx0) * uy;
+  return (n00 + (n10 - n00) * ux) * (1 - uy) + (n01 + (n11 - n01) * ux) * uy;
 }
 
 function ridged2(x, y, octaves = 4) {
   let sum = 0;
   let freq = 1;
-  let amp = 0.55;
+  let amp = 0.56;
   let weight = 1;
   for (let i = 0; i < octaves; i += 1) {
     const n = noise2(x * freq, y * freq);
@@ -76,7 +74,7 @@ function ridged2(x, y, octaves = 4) {
     signal *= signal * weight;
     weight = signal > 0.54 ? 1 : signal * 1.85;
     sum += signal * amp;
-    freq *= 2.08;
+    freq *= 2.15;
     amp *= 0.48;
   }
   return sum;
@@ -106,23 +104,21 @@ function noise3(x, y, z) {
   const nx10 = n010 + (n110 - n010) * ux;
   const nx01 = n001 + (n101 - n001) * ux;
   const nx11 = n011 + (n111 - n011) * ux;
-  const nxy0 = nx00 + (nx10 - nx00) * uy;
-  const nxy1 = nx01 + (nx11 - nx01) * uy;
-  return nxy0 + (nxy1 - nxy0) * uz;
+  return (nx00 + (nx10 - nx00) * uy) * (1 - uz) + (nx01 + (nx11 - nx01) * uy) * uz;
 }
 
 function ridgedMultifractal(x, y, z, octaves = 5) {
   let sum = 0;
   let freq = 1;
-  let amp = 0.55;
+  let amp = 0.56;
   let weight = 1;
   for (let i = 0; i < octaves; i += 1) {
     const n = noise3(x * freq, y * freq, z * freq);
     let signal = 1 - Math.abs(n * 2 - 1);
     signal *= signal * weight;
-    weight = clamp01(signal * 1.85);
+    weight = clamp01(signal * 1.9);
     sum += signal * amp;
-    freq *= 2.08;
+    freq *= 2.15;
     amp *= 0.48;
   }
   return sum;
@@ -151,10 +147,9 @@ function voronoiCrack2(x, y, period = 8) {
   return { f1: minD1, edge: clamp01(minD2 - minD1) };
 }
 
-function voronoiCrack3(x, y, z) {
-  // Fast 2D+Z shear Voronoi approximation (9 samples) for cliff vertex terracing
+function voronoiFacet(x, y, z) {
   const ix = Math.floor(x);
-  const iy = Math.floor(y + z * 0.35);
+  const iy = Math.floor(y + z * 0.4);
   let minD1 = 9;
   let minD2 = 9;
   for (let dy = -1; dy <= 1; dy += 1) {
@@ -162,7 +157,7 @@ function voronoiCrack3(x, y, z) {
       const cx = ix + dx + hash2(ix + dx, iy + dy);
       const cy = iy + dy + hash2(ix + dx + 13, iy + dy + 29);
       const rx = cx - x;
-      const ry = cy - (y + z * 0.35);
+      const ry = cy - (y + z * 0.4);
       const d = Math.sqrt(rx * rx + ry * ry);
       if (d < minD1) {
         minD2 = minD1;
@@ -182,21 +177,21 @@ function createProceduralRockNormalMap(size = 1024) {
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(size, size);
   const heights = new Float32Array(size * size);
-  const period = 8;
+  const period = 10;
 
   for (let y = 0; y < size; y += 1) {
     const ny = (y / size) * period;
     for (let x = 0; x < size; x += 1) {
       const nx = (x / size) * period;
-      const r1 = ridged2(nx * 1.15, ny * 1.15, 4);
-      const r2 = ridged2(nx * 2.6 + 5.2, ny * 2.6 + 1.9, 3);
+      const r1 = ridged2(nx * 1.4, ny * 1.4, 4);
+      const r2 = ridged2(nx * 3.4 + 4.1, ny * 3.4 + 2.3, 3);
       const cell = voronoiCrack2(nx, ny, period);
-      const fracture = Math.pow(clamp01(cell.edge * 2.4), 0.65);
-      heights[y * size + x] = r1 * 0.55 + r2 * 0.25 + fracture * 0.35;
+      const sharpCrease = Math.pow(clamp01(cell.edge * 3.2), 0.45);
+      heights[y * size + x] = r1 * 0.5 + r2 * 0.28 + sharpCrease * 0.45;
     }
   }
 
-  const strength = 4.2;
+  const strength = 6.8;
   for (let y = 0; y < size; y += 1) {
     const yUp = (y - 1 + size) % size;
     const yDn = (y + 1) % size;
@@ -218,7 +213,7 @@ function createProceduralRockNormalMap(size = 1024) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(6, 18);
+  texture.repeat.set(7, 22);
   texture.colorSpace = THREE.NoColorSpace;
   texture.needsUpdate = true;
   return texture;
@@ -228,14 +223,14 @@ function createCameraCurve() {
   return new THREE.CatmullRomCurve3(
     [
       new THREE.Vector3(0, 28.0, 12.0),
-      new THREE.Vector3(-0.35, 22.0, 8.6),
-      new THREE.Vector3(0.32, 15.5, 4.8),
-      new THREE.Vector3(-0.28, 9.0, 1.4),
-      new THREE.Vector3(0.25, 2.5, -1.6),
-      new THREE.Vector3(-0.22, -4.0, -4.2),
-      new THREE.Vector3(0.18, -10.5, -6.4),
-      new THREE.Vector3(-0.14, -17.2, -8.2),
-      new THREE.Vector3(0.06, -23.6, -9.6),
+      new THREE.Vector3(-0.22, 22.0, 8.6),
+      new THREE.Vector3(0.20, 15.5, 4.8),
+      new THREE.Vector3(-0.18, 9.0, 1.4),
+      new THREE.Vector3(0.16, 2.5, -1.6),
+      new THREE.Vector3(-0.14, -4.0, -4.2),
+      new THREE.Vector3(0.12, -10.5, -6.4),
+      new THREE.Vector3(-0.08, -17.2, -8.2),
+      new THREE.Vector3(0.04, -23.6, -9.6),
       new THREE.Vector3(0.0, -27.4, -10.4),
       new THREE.Vector3(0.0, -28.65, -11.35)
     ],
@@ -245,64 +240,96 @@ function createCameraCurve() {
   );
 }
 
-function buildCliffGeometry(side, curve, segX, segY) {
-  // side: -1 for left wall, +1 for right wall
-  const geom = new THREE.PlaneGeometry(1, 1, segX, segY);
-  const pos = geom.attributes.position;
-  const uv = geom.attributes.uv;
+// Displace & merge left + right cliff walls once into 1 BufferGeometry (1 draw call)
+function buildMergedCliffGeometry(curve, segX, segY) {
+  const vertsPerWall = (segX + 1) * (segY + 1);
+  const totalVerts = vertsPerWall * 2;
+  const positions = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+  const trisPerWall = segX * segY * 2;
+  const indices = new Uint32Array(trisPerWall * 3 * 2);
 
+  // Pre-sample curve along vertical steps once
+  const pathPoints = [];
   for (let iy = 0; iy <= segY; iy += 1) {
-    const v = iy / segY; // 0 = bottom (-29), 1 = top (+28) in PlaneGeometry; invert so t=0 top -> t=1 bottom
-    const t = 1 - v;
-    const pathPt = curve.getPointAt(clamp01(t));
-    // Widen cleanly near the hero sky opening and into the bottom landing chamber
-    const heroWiden = (1 - smoothstep(0.0, 0.14, t)) * 1.1;
-    const chamberWiden = smoothstep(0.84, 1.0, t) * 4.4;
-    const halfCorridor = 3.1 + heroWiden + chamberWiden;
-
-    for (let ix = 0; ix <= segX; ix += 1) {
-      const i = iy * (segX + 1) + ix;
-      const u = ix / segX; // 0 near background wall -> 1 toward camera foreground edge
-      // Sweep wall depth in a concave wrap from deep rear (-13) forward past camera (+7)
-      const zWrap = -13.5 + u * 21.0;
-      const concaveCurve = Math.pow((u - 0.42) * 1.25, 2) * 1.6;
-      const baseX = pathPt.x + side * (halfCorridor + concaveCurve * 0.45);
-      const baseY = pathPt.y;
-      const baseZ = pathPt.z + zWrap;
-
-      const nx = baseX * 0.24;
-      const ny = baseY * 0.22;
-      const nz = baseZ * 0.22;
-      const ridge = ridgedMultifractal(nx + side * 4.1, ny, nz, 5);
-      const vCell = voronoiCrack3(nx * 0.85, ny * 0.65, nz * 0.85);
-      const terrace = Math.floor(vCell.f1 * 5.0) * 0.16;
-      const sharpness = (1 - vCell.edge) * 0.85;
-      const disp = (ridge * 2.15 - 0.55 + terrace + sharpness * 0.45);
-
-      // Taper inward intrusion slightly near very center corridor to protect clean silhouette
-      const vx = baseX - side * disp * 1.28;
-      const vy = baseY + (ridge - 0.5) * 0.9;
-      const vz = baseZ - (vCell.edge - 0.3) * 0.65;
-
-      pos.setXYZ(i, vx, vy, vz);
-      uv.setXY(i, u, t);
-    }
+    const t = 1 - iy / segY;
+    pathPoints.push({ t, pt: curve.getPointAt(clamp01(t)) });
   }
 
-  // Flip indices for right wall so front faces point inward toward the canyon center
-  if (side > 0) {
-    const index = geom.getIndex();
-    if (index) {
-      const arr = index.array;
-      for (let k = 0; k < arr.length; k += 3) {
-        const tmp = arr[k + 1];
-        arr[k + 1] = arr[k + 2];
-        arr[k + 2] = tmp;
+  for (let wall = 0; wall < 2; wall += 1) {
+    const side = wall === 0 ? -1 : 1;
+    const vBase = wall * vertsPerWall;
+
+    for (let iy = 0; iy <= segY; iy += 1) {
+      const { t, pt } = pathPoints[iy];
+      const chamberWiden = smoothstep(0.84, 1.0, t) * 3.4;
+      // Wide clean central corridor (guaranteed clear gap ~28-35% down viewport center)
+      const corridorHalf = 2.95 + chamberWiden;
+
+      for (let ix = 0; ix <= segX; ix += 1) {
+        const localIdx = iy * (segX + 1) + ix;
+        const vIdx = vBase + localIdx;
+        const u = ix / segX; // 0 deep wall back -> 1 camera foreground edge
+        const zWrap = -13.0 + u * 19.5;
+        const concaveOffset = Math.pow((u - 0.35) * 1.15, 2) * 1.45;
+        const baseX = pt.x + side * (corridorHalf + concaveOffset * 0.4);
+        const baseY = pt.y;
+        const baseZ = pt.z + zWrap;
+
+        const nx = baseX * 0.32;
+        const ny = baseY * 0.28;
+        const nz = baseZ * 0.30;
+        const ridge = ridgedMultifractal(nx + side * 4.7, ny, nz, 5);
+        const vCell = voronoiFacet(nx * 0.95, ny * 0.72, nz * 0.95);
+        const terrace = Math.floor(vCell.f1 * 6.5) * 0.20;
+        const sharpCrease = (1 - vCell.edge) * 1.05;
+        // Hard limit inward protrusion so wall NEVER crosses the center void or clips sphere
+        const rawIntrusion = (ridge * 2.3 - 0.6 + terrace + sharpCrease * 0.5) * 0.92;
+        const clampedIntrusion = Math.min(1.45, Math.max(-1.6, rawIntrusion));
+
+        const vx = baseX - side * clampedIntrusion;
+        const vy = baseY + (ridge - 0.5) * 0.95;
+        const vz = baseZ - (vCell.edge - 0.35) * 0.75;
+
+        positions[vIdx * 3] = vx;
+        positions[vIdx * 3 + 1] = vy;
+        positions[vIdx * 3 + 2] = vz;
+        uvs[vIdx * 2] = u;
+        uvs[vIdx * 2 + 1] = t;
       }
-      index.needsUpdate = true;
+    }
+
+    let idxOffset = wall * trisPerWall * 3;
+    for (let iy = 0; iy < segY; iy += 1) {
+      for (let ix = 0; ix < segX; ix += 1) {
+        const a = vBase + iy * (segX + 1) + ix;
+        const b = a + 1;
+        const c = a + (segX + 1);
+        const d = c + 1;
+
+        if (side < 0) {
+          indices[idxOffset++] = a;
+          indices[idxOffset++] = c;
+          indices[idxOffset++] = b;
+          indices[idxOffset++] = b;
+          indices[idxOffset++] = c;
+          indices[idxOffset++] = d;
+        } else {
+          indices[idxOffset++] = a;
+          indices[idxOffset++] = b;
+          indices[idxOffset++] = c;
+          indices[idxOffset++] = b;
+          indices[idxOffset++] = d;
+          indices[idxOffset++] = c;
+        }
+      }
     }
   }
 
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setIndex(new THREE.BufferAttribute(indices, 1));
   geom.computeVertexNormals();
   return geom;
 }
@@ -333,6 +360,7 @@ const SPHERE_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uLavenderA;
   uniform vec3 uLavenderB;
   uniform vec3 uPink;
+  uniform vec3 uPeach;
   uniform vec3 uPeriwinkleA;
   uniform vec3 uPeriwinkleB;
   uniform vec3 uBlue;
@@ -342,7 +370,6 @@ const SPHERE_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec3 vWorldPos;
 
-  // Compact 3D Simplex-style hash/noise (Ashima Arts MIT pattern adapted cleanly)
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -407,47 +434,46 @@ const SPHERE_FRAGMENT_SHADER = /* glsl */ `
     vec3 nWorld = normalize(vWorldNormal);
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
 
-    // Slow fluid domain warping
     vec3 q = vec3(
-      fbm(nObj * 1.5 + vec3(0.0, uTime * 0.07, 0.0)),
-      fbm(nObj * 1.5 + vec3(5.2, 1.3 - uTime * 0.05, 2.1)),
-      fbm(nObj * 1.5 + vec3(2.8, 7.4, uTime * 0.06))
+      fbm(nObj * 1.45 + vec3(0.0, uTime * 0.065, 0.0)),
+      fbm(nObj * 1.45 + vec3(5.2, 1.3 - uTime * 0.05, 2.1)),
+      fbm(nObj * 1.45 + vec3(2.8, 7.4, uTime * 0.055))
     );
-    float swirl = fbm(nObj * 2.0 + q * 1.75);
+    float swirl = fbm(nObj * 1.95 + q * 1.65);
     float band = clamp(nWorld.y * 0.42 + 0.48 + (swirl - 0.5) * 0.48, 0.0, 1.0);
 
-    // Phase A (Hero & Impact): deep obsidian shadow -> rich magenta/violet + small electric-blue upper-right patch
-    vec3 colA = mix(vec3(0.015, 0.01, 0.03), uVioletA * 0.72, smoothstep(0.24, 0.58, band));
-    colA = mix(colA, uMagentaA * 0.85, smoothstep(0.45, 0.80, swirl));
-    colA = mix(colA, uMagentaB * 0.90, smoothstep(0.66, 0.94, band));
-    colA = mix(colA, uVioletB * 0.82, smoothstep(0.48, 0.86, q.x) * 0.44);
-    float bluePatch = smoothstep(0.22, 0.76, nWorld.x) * smoothstep(0.10, 0.70, nWorld.y);
-    colA = mix(colA, uBlue * 0.96, clamp(bluePatch * (0.68 + q.y * 0.35), 0.0, 0.85));
+    // Phase A (0-1.2s Hero): deep shadow + saturated magenta/violet & upper-right blue patch
+    vec3 colA = mix(vec3(0.02, 0.012, 0.045), uVioletA * 0.78, smoothstep(0.20, 0.55, band));
+    colA = mix(colA, uMagentaA * 0.88, smoothstep(0.42, 0.78, swirl));
+    colA = mix(colA, uMagentaB * 0.92, smoothstep(0.65, 0.92, band));
+    colA = mix(colA, uVioletB * 0.84, smoothstep(0.45, 0.85, q.x) * 0.42);
+    float bluePatch = smoothstep(0.20, 0.75, nWorld.x) * smoothstep(0.10, 0.70, nWorld.y);
+    colA = mix(colA, uBlue * 0.98, clamp(bluePatch * (0.68 + q.y * 0.35), 0.0, 0.86));
 
-    // Phase B (Descent sections 3-8): luminous pastel pink / lavender / periwinkle (controlled dynamic range)
-    vec3 colB = mix(uPeriwinkleA * 0.65, uLavenderA * 0.78, smoothstep(0.18, 0.68, band));
-    colB = mix(colB, uPink * 0.82, smoothstep(0.40, 0.84, swirl));
-    colB = mix(colB, uLavenderB * 0.76, smoothstep(0.56, 0.92, q.z) * 0.52);
-    colB = mix(colB, uPeriwinkleB * 0.72, smoothstep(-0.3, 0.65, -nWorld.x) * 0.32);
+    // Phase B (1.2-3.8s Mid Descent): pastel peach / lavender / pink / periwinkle
+    vec3 colB = mix(uPeriwinkleA * 0.68, uLavenderA * 0.80, smoothstep(0.16, 0.65, band));
+    colB = mix(colB, uPeach * 0.84, smoothstep(0.35, 0.78, q.x) * 0.55);
+    colB = mix(colB, uPink * 0.82, smoothstep(0.45, 0.85, swirl));
+    colB = mix(colB, uLavenderB * 0.78, smoothstep(0.55, 0.92, q.z) * 0.48);
+    colB = mix(colB, uPeriwinkleB * 0.74, smoothstep(-0.3, 0.65, -nWorld.x) * 0.30);
 
-    // Phase C (Finale): saturated magenta -> violet + crisp blue/periwinkle sheen
-    vec3 colC = mix(uVioletA * 0.75, uMagentaA * 0.88, smoothstep(0.24, 0.76, swirl));
-    colC = mix(colC, uMagentaB * 0.90, smoothstep(0.52, 0.88, band));
-    colC = mix(colC, uPeriwinkleA * 0.85, smoothstep(0.22, 0.78, nWorld.y) * 0.42);
-    colC = mix(colC, uBlue * 0.92, clamp(bluePatch * 0.72, 0.0, 0.75));
+    // Phase C (3.8-5.8s Finale): saturated magenta -> violet + crisp blue highlights
+    vec3 colC = mix(uVioletA * 0.78, uMagentaA * 0.90, smoothstep(0.22, 0.74, swirl));
+    colC = mix(colC, uMagentaB * 0.94, smoothstep(0.50, 0.88, band));
+    colC = mix(colC, uPeriwinkleA * 0.88, smoothstep(0.24, 0.78, nWorld.y) * 0.38);
+    colC = mix(colC, uBlue * 0.96, clamp(bluePatch * 0.76, 0.0, 0.80));
 
     vec3 baseCol = mix(colA, colB, uPhaseAB);
     baseCol = mix(baseCol, colC, uPhaseBC);
 
-    // Crisp near-white top Fresnel rim (#fafdff) — tight exponent prevents washing out the center
-    float fresnel = pow(1.0 - max(dot(nWorld, viewDir), 0.0), 4.2);
-    float topWeight = smoothstep(-0.15, 0.92, nWorld.y);
-    float innerSheen = pow(max(dot(nWorld, normalize(vec3(0.2, 0.86, 0.48))), 0.0), 6.0) * 0.24;
-    vec3 finalCol = mix(baseCol, uTopRim * 1.12, clamp(fresnel * (0.28 + 0.72 * topWeight) + innerSheen, 0.0, 0.95));
+    // Bright near-white top Fresnel rim (#fafdff) — sharp crisp rim without washing center
+    float fresnel = pow(1.0 - max(dot(nWorld, viewDir), 0.0), 4.0);
+    float topWeight = smoothstep(-0.1, 0.92, nWorld.y);
+    float innerSheen = pow(max(dot(nWorld, normalize(vec3(0.2, 0.86, 0.48))), 0.0), 6.0) * 0.25;
+    vec3 finalCol = mix(baseCol, uTopRim * 1.15, clamp(fresnel * (0.28 + 0.72 * topWeight) + innerSheen, 0.0, 0.96));
 
-    // Three-dimensional shading falloff toward dark lower-left shadow
-    float rimFill = smoothstep(-0.85, 0.35, nWorld.y * 0.7 + nWorld.x * 0.3);
-    finalCol *= (0.22 + 0.78 * rimFill);
+    float rimFill = smoothstep(-0.88, 0.32, nWorld.y * 0.72 + nWorld.x * 0.28);
+    finalCol *= (0.24 + 0.76 * rimFill);
 
     gl_FragColor = vec4(finalCol, 1.0);
   }
@@ -460,9 +486,9 @@ function buildFacetedBoulderGeometry() {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    const n = ridgedMultifractal(x * 1.8 + 2.3, y * 1.8 - 1.1, z * 1.8 + 0.7, 3);
-    const s = 0.78 + n * 0.52;
-    pos.setXYZ(i, x * s, y * s * 0.72, z * s);
+    const n = ridgedMultifractal(x * 1.9 + 2.3, y * 1.9 - 1.1, z * 1.9 + 0.7, 3);
+    const s = 0.78 + n * 0.54;
+    pos.setXYZ(i, x * s, y * s * 0.70, z * s);
   }
   const nonIndexed = geom.toNonIndexed();
   geom.dispose();
@@ -471,82 +497,90 @@ function buildFacetedBoulderGeometry() {
 }
 
 const BOULDER_LAYOUT = [
-  { pos: [-4.1, -29.05, -13.6], scale: [1.5, 1.1, 1.4], rot: [0.2, 0.6, 0.1] },
-  { pos: [3.8, -29.0, -14.2], scale: [1.7, 1.25, 1.3], rot: [-0.1, 1.4, 0.2] },
-  { pos: [-2.6, -29.2, -16.8], scale: [1.2, 0.9, 1.1], rot: [0.3, 2.2, -0.1] },
-  { pos: [2.7, -29.15, -17.4], scale: [1.35, 1.0, 1.2], rot: [-0.2, 0.9, 0.15] },
-  { pos: [-5.4, -28.8, -16.0], scale: [2.1, 1.55, 1.8], rot: [0.1, 1.9, -0.2] },
-  { pos: [5.5, -28.75, -16.2], scale: [2.2, 1.6, 1.9], rot: [0.15, 2.7, 0.1] },
-  { pos: [-1.45, -29.28, -12.9], scale: [0.68, 0.52, 0.72], rot: [0.4, 0.3, 0.2] },
-  { pos: [1.55, -29.26, -13.2], scale: [0.74, 0.54, 0.65], rot: [-0.2, 1.1, -0.15] },
-  { pos: [-3.3, -29.1, -19.2], scale: [1.8, 1.35, 1.6], rot: [0.1, 0.8, 0.05] },
-  { pos: [3.4, -29.05, -19.5], scale: [1.9, 1.4, 1.7], rot: [-0.15, 2.1, -0.1] },
-  { pos: [0.1, -29.15, -20.8], scale: [2.4, 1.5, 1.6], rot: [0.05, 0.5, 0.0] }
+  { pos: [-3.9, -29.02, -14.2], scale: [1.45, 1.05, 1.35], rot: [0.2, 0.6, 0.1] },
+  { pos: [3.7, -28.98, -14.4], scale: [1.55, 1.15, 1.3], rot: [-0.1, 1.4, 0.2] },
+  { pos: [-2.4, -29.15, -16.8], scale: [1.15, 0.88, 1.1], rot: [0.3, 2.2, -0.1] },
+  { pos: [2.5, -29.12, -17.2], scale: [1.25, 0.95, 1.15], rot: [-0.2, 0.9, 0.15] },
+  { pos: [-5.1, -28.8, -16.0], scale: [1.95, 1.45, 1.7], rot: [0.1, 1.9, -0.2] },
+  { pos: [5.2, -28.75, -16.2], scale: [2.0, 1.5, 1.8], rot: [0.15, 2.7, 0.1] },
+  { pos: [-1.45, -29.24, -14.0], scale: [0.65, 0.48, 0.68], rot: [0.4, 0.3, 0.2] },
+  { pos: [1.48, -29.22, -14.1], scale: [0.68, 0.50, 0.64], rot: [-0.2, 1.1, -0.15] },
+  { pos: [-3.2, -29.08, -19.2], scale: [1.7, 1.3, 1.5], rot: [0.1, 0.8, 0.05] },
+  { pos: [3.3, -29.04, -19.5], scale: [1.8, 1.35, 1.6], rot: [-0.15, 2.1, -0.1] }
 ];
 
 function CanyonScene({
   isDesktop,
   reducedMotion,
   motionPaused,
-  scrollTargetRef,
-  scrollCurrentRef,
-  onTelemetry
+  lowQuality,
+  showReflector,
+  onReflectorToggle,
+  onPerfDecline,
+  onPerfIncline
 }) {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
   const sphereGroupRef = useRef(null);
   const sphereMeshRef = useRef(null);
   const ringGroupRef = useRef(null);
   const bouldersRef = useRef(null);
+  const scrollCurrentRef = useRef(0);
+  const reflectorStateRef = useRef(false);
   const fpsCounterRef = useRef({ frames: 0, lastAt: performance.now(), fps: 60 });
   const targetLookRef = useRef(new THREE.Vector3());
   const camPosTmpRef = useRef(new THREE.Vector3());
-  const pointerOffsetRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const camFwdRef = useRef(new THREE.Vector3());
+  const camRightRef = useRef(new THREE.Vector3());
+  const camUpRef = useRef(new THREE.Vector3());
+  const worldUpRef = useRef(new THREE.Vector3(0, 1, 0));
 
   const curve = useMemo(() => createCameraCurve(), []);
 
-  const segX = isDesktop ? 128 : 48;
-  const segY = isDesktop ? 512 : 160;
-  const leftCliffGeo = useMemo(() => buildCliffGeometry(-1, curve, segX, segY), [curve, segX, segY]);
-  const rightCliffGeo = useMemo(() => buildCliffGeometry(1, curve, segX, segY), [curve, segX, segY]);
+  // Merged 1-draw-call cliff walls (~97k tris desktop, ~15k tris mobile), baked once
+  const segX = isDesktop ? 76 : 32;
+  const segY = isDesktop ? 320 : 120;
+  const mergedCliffsGeo = useMemo(() => buildMergedCliffGeometry(curve, segX, segY), [curve, segX, segY]);
   const rockNormalMap = useMemo(
     () => createProceduralRockNormalMap(isDesktop ? 1024 : 512),
     [isDesktop]
   );
 
+  // Near-black wet-crinkle basalt catching razor-sharp silver specular highlights along facets
   const rockMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
         color: COLORS.rockBase,
-        metalness: 0.15,
-        roughness: 0.28,
+        metalness: 0.42,
+        roughness: 0.14,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.18,
-        envMapIntensity: 1.4,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.8,
         normalMap: rockNormalMap,
-        normalScale: new THREE.Vector2(1.2, 1.2),
+        normalScale: new THREE.Vector2(1.85, 1.85),
         fog: true
       }),
     [rockNormalMap]
   );
 
+  // Sphere radius calibrated to ~17% of desktop viewport width at 7.5 units ahead of fov=35 camera
   const sphereGeo = useMemo(
-    () => new THREE.SphereGeometry(1, isDesktop ? 128 : 64, isDesktop ? 128 : 64),
+    () => new THREE.SphereGeometry(0.64, isDesktop ? 96 : 48, isDesktop ? 96 : 48),
     [isDesktop]
   );
-  const outerRingGeo = useMemo(() => new THREE.TorusGeometry(1.9, 0.011, 24, 160), []);
-  const coreRingGeo = useMemo(() => new THREE.TorusGeometry(1.9, 0.004, 16, 160), []);
+  const outerRingGeo = useMemo(() => new THREE.TorusGeometry(1.18, 0.009, 20, 140), []);
+  const coreRingGeo = useMemo(() => new THREE.TorusGeometry(1.18, 0.003, 12, 140), []);
   const boulderGeo = useMemo(() => buildFacetedBoulderGeometry(), []);
 
   const boulderMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
         color: COLORS.rockBase,
-        metalness: 0.18,
-        roughness: 0.24,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.2,
+        metalness: 0.35,
+        roughness: 0.16,
+        clearcoat: 0.95,
+        clearcoatRoughness: 0.1,
         flatShading: true,
-        envMapIntensity: 1.35,
+        envMapIntensity: 1.65,
         fog: true
       }),
     []
@@ -564,6 +598,7 @@ function CanyonScene({
       uLavenderA: { value: new THREE.Color(COLORS.lavenderA) },
       uLavenderB: { value: new THREE.Color(COLORS.lavenderB) },
       uPink: { value: new THREE.Color(COLORS.pink) },
+      uPeach: { value: new THREE.Color(COLORS.peach) },
       uPeriwinkleA: { value: new THREE.Color(COLORS.periwinkleA) },
       uPeriwinkleB: { value: new THREE.Color(COLORS.periwinkleB) },
       uBlue: { value: new THREE.Color(COLORS.electricBlue) },
@@ -583,7 +618,6 @@ function CanyonScene({
     [sphereUniforms]
   );
 
-  // Place instanced boulders cleanly in finale chamber
   useEffect(() => {
     const inst = bouldersRef.current;
     if (!inst) return;
@@ -598,24 +632,9 @@ function CanyonScene({
     inst.instanceMatrix.needsUpdate = true;
   }, []);
 
-  // Subtle desktop pointer parallax
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const onPointerMove = (e) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      pointerOffsetRef.current.targetX = nx * 0.18;
-      pointerOffsetRef.current.targetY = ny * 0.1;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onPointerMove);
-  }, [reducedMotion]);
-
-  // GPU resource disposal
   useEffect(() => {
     return () => {
-      leftCliffGeo.dispose();
-      rightCliffGeo.dispose();
+      mergedCliffsGeo.dispose();
       rockNormalMap.dispose();
       rockMaterial.dispose();
       sphereGeo.dispose();
@@ -626,8 +645,7 @@ function CanyonScene({
       sphereMaterial.dispose();
     };
   }, [
-    leftCliffGeo,
-    rightCliffGeo,
+    mergedCliffsGeo,
     rockNormalMap,
     rockMaterial,
     sphereGeo,
@@ -638,47 +656,53 @@ function CanyonScene({
     sphereMaterial
   ]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const activeMotion = !reducedMotion && !motionPaused;
     if (activeMotion) {
       sphereUniforms.uTime.value += dt;
     }
 
-    // Smooth scroll interpolation
-    const targetU = clamp01(scrollTargetRef.current);
+    // Read shared ref-backed scroll target (no React state updates per frame)
+    const targetU =
+      typeof window.__canyonScrollTarget === 'number'
+        ? clamp01(window.__canyonScrollTarget)
+        : 0;
+
+    // Fast ~120ms critically damped camera follow so wheel input responds immediately
     const currU = reducedMotion
       ? targetU
-      : THREE.MathUtils.lerp(scrollCurrentRef.current, targetU, 1 - Math.exp(-8.5 * dt));
+      : THREE.MathUtils.lerp(scrollCurrentRef.current, targetU, 1 - Math.exp(-20 * dt));
     scrollCurrentRef.current = currU;
 
-    // Color phase blending:
-    // Sec 1-2: Phase A -> ease into B (0.16..0.30) -> Sec 3-8 B -> ease into C (0.72..0.86) -> Finale C
-    const ab = smoothstep(0.16, 0.30, currU);
-    const bc = smoothstep(0.72, 0.86, currU);
+    // Mount MeshReflectorMaterial ONLY when progress > 0.80
+    const needsReflector = isDesktop && currU > 0.8;
+    if (needsReflector !== reflectorStateRef.current) {
+      reflectorStateRef.current = needsReflector;
+      onReflectorToggle(needsReflector);
+    }
+
+    // Color choreography matching storyboard:
+    // 0-18% Hero: magenta/blue; 18-74% Mid descent: peach/pink/lavender/periwinkle; 74-100% Finale: saturated magenta/violet/blue
+    const ab = smoothstep(0.14, 0.30, currU);
+    const bc = smoothstep(0.72, 0.88, currU);
     sphereUniforms.uPhaseAB.value = ab;
     sphereUniforms.uPhaseBC.value = bc;
 
-    // Camera curve + tiny sway & roll; blends into low finale shot looking slightly upward at sphere >88%
+    // Camera curve descent + subtle sway/roll; settles low above pool in finale
     curve.getPointAt(currU, camPosTmpRef.current);
     curve.getPointAt(Math.min(1, currU + 0.03), targetLookRef.current);
 
-    const pRef = pointerOffsetRef.current;
-    pRef.x = THREE.MathUtils.lerp(pRef.x, activeMotion ? pRef.targetX : 0, 1 - Math.exp(-4 * dt));
-    pRef.y = THREE.MathUtils.lerp(pRef.y, activeMotion ? pRef.targetY : 0, 1 - Math.exp(-4 * dt));
+    const swayX = Math.sin(currU * Math.PI * 4.5) * 0.24;
+    const finaleBlend = smoothstep(0.84, 1.0, currU);
 
-    const swayX = Math.sin(currU * Math.PI * 5) * 0.28 + pRef.x;
-    const finaleBlend = smoothstep(0.88, 1.0, currU);
-
-    // Base canyon camera
-    const canyonCamX = camPosTmpRef.current.x + swayX * (1 - finaleBlend * 0.8);
-    const canyonCamY = camPosTmpRef.current.y - pRef.y * 0.5;
+    const canyonCamX = camPosTmpRef.current.x + swayX * (1 - finaleBlend * 0.9);
+    const canyonCamY = camPosTmpRef.current.y;
     const canyonCamZ = camPosTmpRef.current.z;
 
-    // Finale low camera just above pool looking slightly up toward hovering sphere
-    const finalCamX = pRef.x * 0.35;
-    const finalCamY = -28.88;
-    const finalCamZ = -10.25;
+    const finalCamX = 0;
+    const finalCamY = -28.72;
+    const finalCamZ = -9.6;
 
     camera.position.set(
       THREE.MathUtils.lerp(canyonCamX, finalCamX, finaleBlend),
@@ -686,115 +710,128 @@ function CanyonScene({
       THREE.MathUtils.lerp(canyonCamZ, finalCamZ, finaleBlend)
     );
 
-    const sphereLookX = THREE.MathUtils.lerp(targetLookRef.current.x, 0, finaleBlend);
-    const sphereLookY = THREE.MathUtils.lerp(targetLookRef.current.y - 0.12, -27.2, finaleBlend);
-    const sphereLookZ = THREE.MathUtils.lerp(targetLookRef.current.z - 2.6, -15.8, finaleBlend);
-    camera.lookAt(sphereLookX, sphereLookY, sphereLookZ);
-    camera.rotateZ(Math.sin(currU * Math.PI * 4) * 0.025 * (1 - finaleBlend));
+    // Look ahead down path; pitch slightly toward upper-center hovering sphere at finale
+    const lookX = THREE.MathUtils.lerp(targetLookRef.current.x, 0, finaleBlend);
+    const lookY = THREE.MathUtils.lerp(targetLookRef.current.y - 0.08, -27.7, finaleBlend);
+    const lookZ = THREE.MathUtils.lerp(targetLookRef.current.z - 2.6, -15.8, finaleBlend);
+    camera.lookAt(lookX, lookY, lookZ);
+    camera.rotateZ(Math.sin(currU * Math.PI * 3.5) * 0.02 * (1 - finaleBlend));
 
-    // Sphere path anchor: shifts laterally away from text on desktop, crowns upper frame cleanly on mobile
+    // Centered sphere (~16-18% viewport width) locked to camera forward axis at d=7.5:
+    // Desktop: starts ~62% down screen (-0.54 camUp), rises smoothly to ~50% center (0.0)
+    // Mobile portrait: crowns dark upper sky (+0.52 camUp) cleanly above bottom hero copy
     if (sphereGroupRef.current) {
-      const aheadPt = curve.getPointAt(Math.min(1, currU + 0.044));
-      const heroBlend = 1 - smoothstep(0.0, 0.14, currU);
-      const lateralWave = isDesktop ? -Math.cos(currU * Math.PI * 9) * 0.44 * (1 - finaleBlend) : 0;
-      const floatY = activeMotion ? Math.sin(sphereUniforms.uTime.value * 0.95) * 0.06 : 0;
-      const desktopHeroX = isDesktop ? -0.38 * heroBlend : 0;
-      const mobileHeroLift = !isDesktop ? 0.48 * heroBlend : 0;
-      const sx = THREE.MathUtils.lerp(aheadPt.x + desktopHeroX + lateralWave, 0, finaleBlend);
-      const sy = THREE.MathUtils.lerp(aheadPt.y + mobileHeroLift + floatY, -26.55 + floatY * 0.8, finaleBlend);
-      const sz = THREE.MathUtils.lerp(aheadPt.z - 2.8, -15.8, finaleBlend);
-      sphereGroupRef.current.position.set(sx, sy, sz);
+      camera.getWorldDirection(camFwdRef.current);
+      camRightRef.current.crossVectors(camFwdRef.current, worldUpRef.current).normalize();
+      camUpRef.current.crossVectors(camRightRef.current, camFwdRef.current).normalize();
 
-      const baseScale = isDesktop ? 1.0 : 0.66;
-      const scaleFactor = baseScale * (1.0 + currU * 0.13);
-      sphereGroupRef.current.scale.setScalar(scaleFactor);
+      const aspect = Math.max(0.45, size.width / Math.max(1, size.height));
+      const isPortrait = aspect < 0.95;
+      const startY = isPortrait ? 0.95 : -0.54;
+      const endY = isPortrait ? 0.34 : 0.0;
+      const camOffsetY = THREE.MathUtils.lerp(startY, endY, smoothstep(0.0, 0.78, currU));
+      const floatY = activeMotion ? Math.sin(sphereUniforms.uTime.value * 0.9) * 0.032 : 0;
+
+      const pathSx = camera.position.x + camFwdRef.current.x * 7.5 + camUpRef.current.x * (camOffsetY + floatY);
+      const pathSy = camera.position.y + camFwdRef.current.y * 7.5 + camUpRef.current.y * (camOffsetY + floatY);
+      const pathSz = camera.position.z + camFwdRef.current.z * 7.5 + camUpRef.current.z * (camOffsetY + floatY);
+
+      sphereGroupRef.current.position.set(
+        THREE.MathUtils.lerp(pathSx, 0, finaleBlend),
+        THREE.MathUtils.lerp(pathSy, -26.82 + floatY * 0.6, finaleBlend),
+        THREE.MathUtils.lerp(pathSz, -15.8, finaleBlend)
+      );
+
+      const responsiveScale = isPortrait ? Math.max(0.56, aspect * 1.15) : 1.0;
+      const growthScale = 1.0 + currU * 0.13;
+      sphereGroupRef.current.scale.setScalar(responsiveScale * growthScale);
     }
 
     if (sphereMeshRef.current && activeMotion) {
-      sphereMeshRef.current.rotation.y += dt * 0.085;
-      sphereMeshRef.current.rotation.x += dt * 0.032;
+      sphereMeshRef.current.rotation.y += dt * 0.08;
+      sphereMeshRef.current.rotation.x += dt * 0.03;
     }
 
-    // Ring sweeps diagonally up-right and out top edge within first ~12% of scroll
+    // Thin diagonal ring (lower-left -> upper-right beside sphere) sweeps UP and OUT top edge in first ~18% scroll (~1.5s)
     if (ringGroupRef.current) {
-      const ringProgress = smoothstep(0.0, 0.13, currU);
-      const visible = currU <= 0.15;
+      const ringProgress = smoothstep(0.0, 0.19, currU);
+      const visible = currU <= 0.21;
       ringGroupRef.current.visible = visible;
       if (visible) {
-        const sweepX = ringProgress * 3.8;
-        const sweepY = ringProgress * 4.2;
-        const sweepZ = -ringProgress * 1.4;
-        ringGroupRef.current.position.set(sweepX, sweepY, sweepZ);
+        ringGroupRef.current.position.set(
+          -0.08 + ringProgress * 2.2,
+          -0.04 + ringProgress * 3.6,
+          ringProgress * -0.9
+        );
         ringGroupRef.current.rotation.set(
-          0.62 - ringProgress * 0.32,
-          -0.36 + ringProgress * 0.58,
-          0.44 - ringProgress * 0.48
+          0.48 - ringProgress * 0.28,
+          0.32 + ringProgress * 0.45,
+          -0.56 - ringProgress * 0.22
         );
       }
     }
 
-    // Telemetry + FPS
     const fc = fpsCounterRef.current;
     fc.frames += 1;
     const now = performance.now();
-    if (now - fc.lastAt >= 400) {
+    if (now - fc.lastAt >= 350) {
       fc.fps = Math.round((fc.frames * 1000) / (now - fc.lastAt));
       fc.frames = 0;
       fc.lastAt = now;
-      const phase = bc > 0.5 ? 'C (Finale)' : ab > 0.5 ? 'B (Pastel)' : 'A (Hero)';
-      const payload = {
+      window.__canyonTelemetry = {
         fps: fc.fps,
         scrollProgress: Number(currU.toFixed(3)),
-        phase,
+        phase: bc > 0.5 ? 'C (Finale)' : ab > 0.5 ? 'B (Pastel)' : 'A (Hero)',
         rendererFrames: gl.info.render.frame,
-        triangles: gl.info.render.triangles
+        drawCalls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+        programs: gl.info.programs?.length || 0
       };
-      window.__canyonTelemetry = payload;
-      onTelemetry(payload);
     }
   });
 
   return (
     <>
       <color attach="background" args={[COLORS.bg]} />
-      <fog attach="fog" args={[COLORS.bg, 6, 40]} />
+      <fog attach="fog" args={[COLORS.bg, 7.5, 25]} />
 
-      {/* ZERO ambient fill light — crisp reflections solely from tall cool-white Lightformer strips */}
+      <PerformanceMonitor onDecline={onPerfDecline} onIncline={onPerfIncline} />
+
+      {/* ZERO ambient fill — narrow bright cool-white Lightformer strips make sharp rock facets gleam silver against pure black */}
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
-          intensity={5.4}
+          intensity={7.4}
           color={COLORS.rockSpecA}
-          scale={[2.6, 26, 1]}
-          position={[-9.5, 4, 2]}
+          scale={[0.55, 34, 1]}
+          position={[-11.5, 4, -1]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={4.9}
+          intensity={6.8}
           color={COLORS.rockSpecB}
-          scale={[2.4, 26, 1]}
-          position={[9.5, 2, -2]}
+          scale={[0.55, 34, 1]}
+          position={[11.5, 4, -1]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.4}
+          intensity={2.6}
           color={COLORS.rockSpecA}
-          scale={[12, 4, 1]}
-          position={[0, 14, 0]}
+          scale={[3.0, 0.5, 1]}
+          position={[0, 15, -2]}
           rotation={[Math.PI / 2, 0, 0]}
         />
       </Environment>
 
-      {/* Left and right faceted glossy canyon walls */}
-      <mesh geometry={leftCliffGeo} material={rockMaterial} />
-      <mesh geometry={rightCliffGeo} material={rockMaterial} />
+      {/* Single merged 1-draw-call cliff mesh */}
+      <mesh geometry={mergedCliffsGeo} material={rockMaterial} />
 
-      {/* Central iridescent shader sphere + hero lavender/white light ring */}
+      {/* Centered self-lit iridescent sphere + Hero diagonal lavender/white ring */}
       <group ref={sphereGroupRef}>
         <mesh ref={sphereMeshRef} geometry={sphereGeo} material={sphereMaterial} />
-        <group ref={ringGroupRef} rotation={[0.62, -0.36, 0.44]}>
+        <group ref={ringGroupRef} rotation={[0.48, 0.32, -0.56]}>
           <mesh geometry={outerRingGeo}>
             <meshBasicMaterial color={COLORS.ringOuter} toneMapped={false} />
           </mesh>
@@ -804,44 +841,42 @@ function CanyonScene({
         </group>
       </group>
 
-      {/* Landing chamber finale (>88% scroll): 11 faceted boulders + dark reflective floor */}
+      {/* Finale boulders + on-demand reflective pool (mounted strictly when progress > 0.8) */}
       <instancedMesh
         ref={bouldersRef}
         args={[boulderGeo, boulderMaterial, BOULDER_LAYOUT.length]}
         frustumCulled={false}
       />
 
-      <mesh position={[0, -29.38, -15.8]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[28, 24]} />
-        {isDesktop ? (
+      {showReflector && (
+        <mesh position={[0, -29.05, -15.8]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[24, 20]} />
           <MeshReflectorMaterial
-            resolution={512}
-            blur={[300, 80]}
-            mixBlur={0.9}
-            mixStrength={1.65}
-            roughness={0.22}
-            depthScale={1.1}
+            resolution={256}
+            blur={[140, 42]}
+            mixBlur={0.85}
+            mixStrength={2.8}
+            roughness={0.14}
+            depthScale={1.0}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.4}
             color={COLORS.pool}
-            metalness={0.45}
+            metalness={0.65}
           />
-        ) : (
-          <meshStandardMaterial color={COLORS.pool} roughness={0.18} metalness={0.5} />
-        )}
-      </mesh>
+        </mesh>
+      )}
 
-      {isDesktop ? (
+      {/* Lightweight postprocessing: no DepthOfField, multisampling 0, reduced Bloom levels & optional Noise on decline */}
+      {lowQuality ? (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.9} />
-          <DepthOfField focusDistance={0.018} focalLength={0.045} bokehScale={1.25} />
-          <Noise opacity={0.04} />
-          <Vignette eskil={false} offset={0.24} darkness={0.35} />
+          <Bloom mipmapBlur levels={3} luminanceThreshold={0.86} intensity={0.78} />
+          <Vignette eskil={false} offset={0.28} darkness={0.42} />
         </EffectComposer>
       ) : (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.75} />
-          <Vignette eskil={false} offset={0.24} darkness={0.35} />
+          <Bloom mipmapBlur levels={5} luminanceThreshold={0.86} intensity={0.85} />
+          <Noise opacity={0.032} />
+          <Vignette eskil={false} offset={0.28} darkness={0.42} />
         </EffectComposer>
       )}
     </>
@@ -849,22 +884,20 @@ function CanyonScene({
 }
 
 export default function CanyonDescent() {
+  const stageRef = useRef(null);
   const [webglReady, setWebglReady] = useState(true);
   const [isDesktop, setIsDesktop] = useState(true);
-  const [strongDesktop, setStrongDesktop] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+  const [canvasInView, setCanvasInView] = useState(true);
+  const [lowQuality, setLowQuality] = useState(false);
+  const [showReflector, setShowReflector] = useState(false);
   const [showDebugHud, setShowDebugHud] = useState(false);
-  const [telemetry, setTelemetry] = useState({
-    fps: 60,
-    scrollProgress: 0,
-    phase: 'A (Hero)',
-    rendererFrames: 0,
-    triangles: 0
-  });
+  const [hudData, setHudData] = useState(null);
 
-  const scrollTargetRef = useRef(0);
-  const scrollCurrentRef = useRef(0);
+  const handlePerfDecline = useCallback(() => setLowQuality(true), []);
+  const handlePerfIncline = useCallback(() => setLowQuality(false), []);
 
   useEffect(() => {
     const mobileQuery = window.matchMedia('(max-width: 900px)');
@@ -876,16 +909,14 @@ export default function CanyonDescent() {
     const updateEnv = () => {
       const desktop = !mobileQuery.matches;
       setIsDesktop(desktop);
-      setStrongDesktop(
-        desktop && (navigator.hardwareConcurrency || 4) >= 6 && window.devicePixelRatio >= 1.5
-      );
       setReducedMotion(motionQuery.matches);
+      if (!desktop) setLowQuality(true);
     };
 
     updateEnv();
     setShowDebugHud(isDebugUrl);
+    setPageHidden(document.hidden);
 
-    // Probe WebGL before mounting Canvas
     try {
       const probe = document.createElement('canvas');
       const ctx = probe.getContext('webgl2') || probe.getContext('webgl');
@@ -894,36 +925,40 @@ export default function CanyonDescent() {
       setWebglReady(false);
     }
 
-    // Listen to motion-enhancements scroll progress & motion toggle
-    const syncScroll = () => {
-      if (typeof window.__canyonScrollTarget === 'number') {
-        scrollTargetRef.current = clamp01(window.__canyonScrollTarget);
-      } else {
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        scrollTargetRef.current = clamp01(window.scrollY / docH);
-      }
-    };
-
-    const onScrollEvent = () => syncScroll();
+    const onVisibility = () => setPageHidden(document.hidden);
     const onMotionToggle = (e) => {
       if (typeof e.detail?.paused === 'boolean') {
         setMotionPaused(e.detail.paused);
       }
     };
 
-    syncScroll();
-    window.addEventListener('scroll', onScrollEvent, { passive: true });
-    window.addEventListener('canyon:scroll-progress', onScrollEvent);
+    let io = null;
+    if ('IntersectionObserver' in window && stageRef.current) {
+      io = new IntersectionObserver((entries) => {
+        setCanvasInView(entries.some((e) => e.isIntersecting));
+      });
+      io.observe(stageRef.current);
+    }
+
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('canyon:motion-toggle', onMotionToggle);
     mobileQuery.addEventListener?.('change', updateEnv);
     motionQuery.addEventListener?.('change', updateEnv);
 
+    let hudInterval = null;
+    if (isDebugUrl) {
+      hudInterval = setInterval(() => {
+        if (window.__canyonTelemetry) setHudData({ ...window.__canyonTelemetry });
+      }, 300);
+    }
+
     return () => {
-      window.removeEventListener('scroll', onScrollEvent);
-      window.removeEventListener('canyon:scroll-progress', onScrollEvent);
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('canyon:motion-toggle', onMotionToggle);
       mobileQuery.removeEventListener?.('change', updateEnv);
       motionQuery.removeEventListener?.('change', updateEnv);
+      if (hudInterval) clearInterval(hudInterval);
     };
   }, []);
 
@@ -931,15 +966,18 @@ export default function CanyonDescent() {
     return <div className="canyon-stage canyon-fallback" aria-hidden="true" />;
   }
 
+  const activeLoop =
+    pageHidden || !canvasInView ? 'never' : reducedMotion ? 'demand' : 'always';
+
   return (
     <>
-      <div className="canyon-stage" aria-hidden="true">
+      <div ref={stageRef} className="canyon-stage" aria-hidden="true">
         <Canvas
           camera={{ fov: 35, near: 0.1, far: 120, position: [0, 28, 12] }}
-          dpr={strongDesktop ? [1, 2] : [1, 1.5]}
-          frameloop={reducedMotion ? 'demand' : 'always'}
+          dpr={lowQuality || !isDesktop ? 1 : [1, 1.5]}
+          frameloop={activeLoop}
           gl={{
-            antialias: true,
+            antialias: false,
             alpha: false,
             powerPreference: 'high-performance'
           }}
@@ -957,23 +995,25 @@ export default function CanyonDescent() {
             isDesktop={isDesktop}
             reducedMotion={reducedMotion}
             motionPaused={motionPaused}
-            scrollTargetRef={scrollTargetRef}
-            scrollCurrentRef={scrollCurrentRef}
-            onTelemetry={setTelemetry}
+            lowQuality={lowQuality}
+            showReflector={showReflector}
+            onReflectorToggle={setShowReflector}
+            onPerfDecline={handlePerfDecline}
+            onPerfIncline={handlePerfIncline}
           />
         </Canvas>
       </div>
 
-      {showDebugHud && (
+      {showDebugHud && hudData && (
         <aside className="canyon-debug-hud" aria-label="3D Scene Debug Telemetry">
           <div>CANYON R3F HUD</div>
           <div>
-            FPS: {telemetry.fps} · Frame: {telemetry.rendererFrames}
+            FPS: {hudData.fps} · Calls: {hudData.drawCalls} · Tris: {hudData.triangles}
           </div>
           <div>
-            Scroll: {Math.round(telemetry.scrollProgress * 100)}% · Phase: {telemetry.phase}
+            Scroll: {Math.round(hudData.scrollProgress * 100)}% · Phase: {hudData.phase}
           </div>
-          <div>Tris: {telemetry.triangles}</div>
+          <div>Programs: {hudData.programs}</div>
         </aside>
       )}
     </>

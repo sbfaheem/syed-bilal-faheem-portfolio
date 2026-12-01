@@ -29,9 +29,9 @@ export default function MotionEnhancements() {
     let scrollTriggerInstance = null;
     const beatTriggers = [];
 
+    // Zero React state updates on scroll — write strictly to a ref-backed global store
     const syncProgress = (progress) => {
       window.__canyonScrollTarget = Math.max(0, Math.min(1, progress));
-      window.dispatchEvent(new CustomEvent('canyon:scroll-progress'));
     };
 
     const killBeats = () => {
@@ -49,73 +49,40 @@ export default function MotionEnhancements() {
         const targets = [title, body].filter(Boolean);
         if (!targets.length) return;
 
-        // Above-the-fold Hero or reduced motion stays crisp & visible immediately
+        // Opacity & transform ONLY (no blur animation during scroll)
         if (reduced || section.id === 'hero') {
-          gsap.set(targets, { opacity: 1, y: 0, filter: 'blur(0px)', clearProps: 'transform,filter' });
+          gsap.set(targets, { opacity: 1, y: 0, clearProps: 'transform' });
           return;
         }
 
         const rect = section.getBoundingClientRect();
         const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.08;
         if (!inView && rect.top >= window.innerHeight * 0.9) {
-          gsap.set(targets, { opacity: 0, y: 24, filter: 'blur(6px)' });
+          gsap.set(targets, { opacity: 0, y: 24 });
         } else {
-          gsap.set(targets, { opacity: 1, y: 0, filter: 'blur(0px)' });
+          gsap.set(targets, { opacity: 1, y: 0 });
         }
 
         const st = ScrollTrigger.create({
           trigger: section,
-          start: 'top 88%',
-          end: 'bottom 8%',
+          start: 'top 92%',
+          end: 'bottom top',
           onEnter: () => {
             gsap.fromTo(
               targets,
-              { opacity: 0, y: 24, filter: 'blur(6px)' },
-              {
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                duration: 0.9,
-                ease: 'power3.out',
-                stagger: 0.08,
-                overwrite: true
-              }
+              { opacity: 0, y: 24 },
+              { opacity: 1, y: 0, duration: 0.72, ease: 'power3.out', stagger: 0.08, overwrite: true }
             );
           },
           onEnterBack: () => {
             gsap.fromTo(
               targets,
-              { opacity: 0.2, y: -16, filter: 'blur(4px)' },
-              {
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                duration: 0.75,
-                ease: 'power3.out',
-                stagger: 0.08,
-                overwrite: true
-              }
+              { opacity: 0.5, y: -12 },
+              { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.08, overwrite: true }
             );
           },
-          onLeave: () => {
-            gsap.to(targets, {
-              opacity: 0.14,
-              y: -18,
-              filter: 'blur(4px)',
-              duration: 0.45,
-              ease: 'power2.in',
-              overwrite: true
-            });
-          },
           onLeaveBack: () => {
-            gsap.to(targets, {
-              opacity: 0,
-              y: 24,
-              filter: 'blur(6px)',
-              duration: 0.45,
-              ease: 'power2.in',
-              overwrite: true
-            });
+            gsap.to(targets, { opacity: 0, y: 24, duration: 0.3, ease: 'power2.in', overwrite: true });
           }
         });
 
@@ -134,7 +101,7 @@ export default function MotionEnhancements() {
           trigger: document.documentElement,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1,
+          scrub: true,
           onUpdate: (self) => syncProgress(self.progress)
         });
       }
@@ -155,10 +122,10 @@ export default function MotionEnhancements() {
       if (lenis) return;
       try {
         lenis = new Lenis({
-          lerp: 0.085,
-          wheelMultiplier: 0.9,
+          lerp: 0.11,
+          wheelMultiplier: 1.0,
           smoothWheel: true,
-          touchMultiplier: 1.2
+          autoRaf: false
         });
 
         lenis.on('scroll', ScrollTrigger.update);
@@ -174,9 +141,7 @@ export default function MotionEnhancements() {
     setupScrollWiring();
     const cleanupPortfolio = initPortfolioScroll();
 
-    const refreshTriggers = () => {
-      ScrollTrigger.refresh();
-    };
+    const refreshTriggers = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refreshTriggers);
     window.addEventListener('canyon:webgl-ready', refreshTriggers);
     window.addEventListener('portfolio:cms-ready', refreshTriggers);
