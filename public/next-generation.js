@@ -105,6 +105,7 @@ export function initNextGeneration(header) {
     ['All', ...groups.map((g) => g.querySelector('h3')?.textContent.trim())].forEach((name, i) => {
       const button = document.createElement('button');
       button.type = 'button';
+      button.className = 'outline outline--pill outline--interactive outline--no-glow';
       button.textContent = name;
       button.setAttribute('aria-pressed', String(i === 0));
       skillControls.append(button);
@@ -210,6 +211,7 @@ export function initNextGeneration(header) {
       items.forEach(([label, action]) => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.className = 'outline outline--pill outline--interactive';
         b.textContent = label;
         b.addEventListener('click', () => {
           const focusWasHere = choices.contains(document.activeElement);

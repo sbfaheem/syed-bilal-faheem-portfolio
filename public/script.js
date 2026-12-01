@@ -49,7 +49,7 @@ const prepareProjectCards = () => {
     if (card.querySelector('.project-detail-button')) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'project-detail-button';
+    button.className = 'project-detail-button outline outline--pill outline--interactive';
     button.textContent = 'View More';
     button.setAttribute('aria-label', `View full details for ${card.dataset.projectTitle}`);
     const copy = card.querySelector('.project-content, .media-project-copy');

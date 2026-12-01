@@ -5,6 +5,7 @@ import {
   getPublishedPortfolioContent
 } from '../lib/content';
 import { isValidSafeUrl, normalizeUrl } from '../lib/validation';
+import OutlineBox from './components/OutlineBox';
 
 export const revalidate = 3600;
 
@@ -177,7 +178,7 @@ export default async function HomePage({ searchParams }) {
               <span>{hero.headline_suffix}</span>
             </h1>
 
-            <p className="hero-role-pill reveal" aria-label={`Disciplines: ${hero.role_pill_text}`}>
+            <OutlineBox as="p" variant="pill" noGlow className="hero-role-pill reveal" aria-label={`Disciplines: ${hero.role_pill_text}`}>
               {roleSegments.map((seg, i) => (
                 <Fragment key={`${seg}-${i}`}>
                   {i > 0 && (
@@ -190,7 +191,7 @@ export default async function HomePage({ searchParams }) {
                   <span className="role-item">{seg}</span>
                 </Fragment>
               ))}
-            </p>
+            </OutlineBox>
 
             <div className="beat-body">
               <p className="reveal">{hero.paragraph}</p>
@@ -198,12 +199,12 @@ export default async function HomePage({ searchParams }) {
                 <a className="button button-primary" href={safeHref(hero.cta_primary_url, '/contact#project-form')} {...linkProps(hero.cta_primary_new_tab)}>
                   {hero.cta_primary_label}
                 </a>
-                <a className="button button-secondary" href={safeHref(hero.cta_secondary_url, '#solutions')} {...linkProps(hero.cta_secondary_new_tab)}>
+                <OutlineBox as="a" variant="pill" interactive className="button button-secondary" href={safeHref(hero.cta_secondary_url, '#solutions')} {...linkProps(hero.cta_secondary_new_tab)}>
                   {hero.cta_secondary_label}
-                </a>
-                <a className="next-demo-link" href={safeHref(hero.cta_demo_url, '#ai-experience')} {...linkProps(hero.cta_demo_new_tab)}>
+                </OutlineBox>
+                <OutlineBox as="a" variant="pill" interactive className="next-demo-link" href={safeHref(hero.cta_demo_url, '#ai-experience')} {...linkProps(hero.cta_demo_new_tab)}>
                   {hero.cta_demo_label}
-                </a>
+                </OutlineBox>
               </div>
             </div>
           </div>
@@ -227,7 +228,7 @@ export default async function HomePage({ searchParams }) {
                   const numTarget = match ? match[1] : '';
                   const suffix = match ? match[2] : '';
                   return (
-                    <article key={item.id} className="stat-card">
+                    <OutlineBox as="article" variant="card" noGlow key={item.id} className="stat-card">
                       {numTarget ? (
                         <strong className="counter" data-target={numTarget} data-suffix={suffix}>
                           {item.stat_value}
@@ -236,7 +237,7 @@ export default async function HomePage({ searchParams }) {
                         <strong>{item.stat_value}</strong>
                       )}
                       <span>{item.label}</span>
-                    </article>
+                    </OutlineBox>
                   );
                 })}
               </div>
@@ -246,7 +247,7 @@ export default async function HomePage({ searchParams }) {
 
         {/* 3. INTELLIGENCE (LEFT) */}
         <section className="section-canyon section-even section-shell next-experience" id="ai-experience" aria-labelledby="next-demo-title">
-          <div className="section-frame glass-panel">
+          <OutlineBox variant="panel" className="section-frame glass-panel">
             <p className="eyebrow reveal">{intelligence.settings.kicker}</p>
             <h2 id="next-demo-title" className="beat-title reveal">{intelligence.settings.title}</h2>
             <div className="beat-body">
@@ -257,15 +258,15 @@ export default async function HomePage({ searchParams }) {
               <h3 id="solution-title">{intelligence.settings.explorer_heading}</h3>
               <div className="v3-goals" role="group" aria-label="Choose your business goal">
                 {intelligence.pathways.map((goal, idx) => (
-                  <button key={goal.id} type="button" data-goal={goal.goal_key} aria-pressed={String(idx === 0)}>
+                  <OutlineBox as="button" variant="card" interactive key={goal.id} type="button" data-goal={goal.goal_key} aria-pressed={String(idx === 0)}>
                     <small>{goal.category}</small>
                     <strong>{goal.title}</strong>
                     <span>{goal.subtitle}</span>
-                  </button>
+                  </OutlineBox>
                 ))}
               </div>
               {defaultGoal && (
-                <div className="v3-stage" data-goal-scene>
+                <OutlineBox variant="card" className="v3-stage" data-goal-scene>
                   <div className="v3-scene" aria-hidden="true">
                     <svg className="v3-orbit-svg" viewBox="0 0 100 100">
                       <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 3" />
@@ -279,15 +280,15 @@ export default async function HomePage({ searchParams }) {
                     <h3 data-goal-title>{defaultGoal.recommended_solution}</h3>
                     <p data-goal-copy>{defaultGoal.description}</p>
                     <div className="v3-result-actions">
-                      <a className="button button-secondary" data-goal-explore href={safeHref(defaultGoal.cta_url, '#receptionist-console')} {...linkProps(defaultGoal.cta_new_tab)}>
+                      <OutlineBox as="a" variant="pill" interactive className="button button-secondary" data-goal-explore href={safeHref(defaultGoal.cta_url, '#receptionist-console')} {...linkProps(defaultGoal.cta_new_tab)}>
                         {defaultGoal.cta_label}
-                      </a>
+                      </OutlineBox>
                       <a className="button button-primary" data-goal-contact href={safeHref(defaultGoal.primary_cta_url, '/contact#project-form')} {...linkProps(defaultGoal.primary_cta_new_tab)}>
                         {defaultGoal.primary_cta_label}
                       </a>
                     </div>
                   </div>
-                </div>
+                </OutlineBox>
               )}
             </div>
 
@@ -299,7 +300,7 @@ export default async function HomePage({ searchParams }) {
                   <div key={st.id} data-flow={idx}><span>{st.step_number}</span> {st.label}</div>
                 ))}
               </div>
-              <div className="next-console" data-receptionist-demo data-industries-json={JSON.stringify(industriesMap)}>
+              <OutlineBox variant="panel" className="next-console" data-receptionist-demo data-industries-json={JSON.stringify(industriesMap)}>
                 <div className="next-console-head">
                   <div className="next-avatar" aria-hidden="true">
                     <svg viewBox="0 0 40 40">
@@ -314,9 +315,9 @@ export default async function HomePage({ searchParams }) {
                 </div>
                 <div className="next-industry" role="group" aria-label="Choose an industry">
                   {intelligence.industries.map((ind, idx) => (
-                    <button key={ind.id} type="button" data-industry={ind.slug} aria-pressed={String(idx === 0)}>
+                    <OutlineBox as="button" variant="pill" interactive noGlow key={ind.id} type="button" data-industry={ind.slug} aria-pressed={String(idx === 0)}>
                       {ind.label}
-                    </button>
+                    </OutlineBox>
                   ))}
                 </div>
                 <div className="next-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Simulated receptionist conversation">
@@ -325,13 +326,13 @@ export default async function HomePage({ searchParams }) {
                 <div className="next-choices" role="group" aria-label="Conversation options" />
                 <div className="next-console-foot">
                   <span data-demo-state>Ready to explore</span>
-                  <button type="button" data-demo-reset>Restart demo</button>
+                  <OutlineBox as="button" variant="pill" interactive noGlow type="button" data-demo-reset>Restart demo</OutlineBox>
                 </div>
                 <noscript><p>Enable JavaScript to interact with this demonstration.</p></noscript>
-              </div>
+              </OutlineBox>
               <p className="next-disclaimer">{intelligence.settings.disclaimer}</p>
             </div>
-          </div>
+          </OutlineBox>
         </section>
 
         {/* 4. ABOUT (RIGHT) */}
@@ -346,15 +347,15 @@ export default async function HomePage({ searchParams }) {
               {about.philosophy.length > 0 && (
                 <div className="credential-list">
                   {about.philosophy.map((item) => (
-                    <article key={item.id} className="credential-card reveal">
+                    <OutlineBox as="article" variant="card" key={item.id} className="credential-card reveal">
                       <h3>{item.title}</h3>
                       <p>{item.description}</p>
-                    </article>
+                    </OutlineBox>
                   ))}
                 </div>
               )}
 
-              <figure className="about-profile reveal">
+              <OutlineBox as="figure" variant="pill" noGlow className="about-profile reveal">
                 <img
                   src={safeHref(about.section.portrait_url, '/assets/resumeimg-000.jpg')}
                   alt={`Portrait of ${about.section.profile_name}`}
@@ -367,7 +368,7 @@ export default async function HomePage({ searchParams }) {
                   <strong>{about.section.profile_name}</strong>
                   <small>{about.section.profile_role}</small>
                 </figcaption>
-              </figure>
+              </OutlineBox>
             </div>
           </div>
         </section>
@@ -382,14 +383,14 @@ export default async function HomePage({ searchParams }) {
 
               <div className="expertise-grid">
                 {expertise.map((card) => (
-                  <article key={card.id} className="expertise-card reveal">
+                  <OutlineBox as="article" variant="card" key={card.id} className="expertise-card reveal">
                     <div className="card-top">
                       <span className="card-number">{card.number_label}</span>
                       <span className="icon-chip"><ExpertiseIcon name={card.icon_name} /></span>
                     </div>
                     <h3>{card.title}</h3>
                     <p>{card.description}</p>
-                  </article>
+                  </OutlineBox>
                 ))}
               </div>
             </div>
@@ -410,7 +411,14 @@ export default async function HomePage({ searchParams }) {
                 const targetUrl = safeHref(project.live_url || project.case_study_url, '/portfolio#media-work');
                 const openBlank = project.live_url ? project.live_new_tab : project.case_study_new_tab;
                 return (
-                  <article key={project.id} className="project-card home-featured-card">
+                  <OutlineBox
+                    as="article"
+                    variant="card"
+                    interactive
+                    featured={Boolean(project.featured)}
+                    key={project.id}
+                    className="project-card home-featured-card"
+                  >
                     <div className="project-visual">
                       {project.thumbnail_url && (
                         <img
@@ -428,24 +436,26 @@ export default async function HomePage({ searchParams }) {
                         <span>Impact Metrics</span>
                         <strong>{project.impact_metric || project.category}</strong>
                       </div>
-                      <a className="home-project-link" href={targetUrl} {...linkProps(openBlank)} aria-label={`View ${project.title}`}>
+                      <OutlineBox as="a" variant="pill" interactive className="home-project-link" href={targetUrl} {...linkProps(openBlank)} aria-label={`View ${project.title}`}>
                         View project ↗
-                      </a>
+                      </OutlineBox>
                       {Array.isArray(project.tags) && project.tags.length > 0 && (
                         <div className="tag-row" aria-label="Project technology and specialisms">
                           {project.tags.map((tag, i) => (
-                            <span key={`${tag}-${i}`}>{tag}</span>
+                            <OutlineBox as="span" variant="pill" noGlow key={`${tag}-${i}`}>{tag}</OutlineBox>
                           ))}
                         </div>
                       )}
                     </div>
-                  </article>
+                  </OutlineBox>
                 );
               })}
             </div>
 
             <div className="section-cta reveal">
-              <a className="button button-secondary" href="/portfolio#media-work">View Full Portfolio ↗</a>
+              <OutlineBox as="a" variant="pill" interactive className="button button-secondary" href="/portfolio#media-work">
+                View Full Portfolio ↗
+              </OutlineBox>
             </div>
 
             <div className="client-strip reveal" aria-label="Enterprise organizations supported across GCC">
@@ -456,11 +466,12 @@ export default async function HomePage({ searchParams }) {
                     {work.clients.map((cl) => (
                       <Fragment key={cl.id}>
                         {cl.url ? (
-                          <a href={safeHref(cl.url, '#')} {...linkProps(cl.url_new_tab)}>{cl.name}</a>
+                          <OutlineBox as="a" variant="pill" interactive noGlow href={safeHref(cl.url, '#')} {...linkProps(cl.url_new_tab)}>
+                            {cl.name}
+                          </OutlineBox>
                         ) : (
-                          <span>{cl.name}</span>
+                          <OutlineBox as="span" variant="pill" noGlow>{cl.name}</OutlineBox>
                         )}
-                        <i aria-hidden="true">•</i>
                       </Fragment>
                     ))}
                   </div>
@@ -472,7 +483,7 @@ export default async function HomePage({ searchParams }) {
 
         {/* 7. SERVICES (LEFT) */}
         <section className="section-canyon section-even section-shell home-services" id="services" aria-labelledby="home-services-title">
-          <div className="section-frame glass-panel">
+          <OutlineBox variant="panel" className="section-frame glass-panel">
             <p className="eyebrow reveal">07 · Engagements</p>
             <h2 id="home-services-title" className="beat-title reveal">Services.</h2>
             <div className="beat-body">
@@ -481,7 +492,7 @@ export default async function HomePage({ searchParams }) {
 
             <div className="scope-grid home-scope-grid">
               {services.map((srv) => (
-                <article key={srv.id} className="scope-card reveal">
+                <OutlineBox as="article" variant="card" key={srv.id} className="scope-card reveal">
                   {srv.eyebrow && <span className="eyebrow">{srv.eyebrow}</span>}
                   <h3>{srv.title}</h3>
                   <p>{srv.description}</p>
@@ -492,19 +503,19 @@ export default async function HomePage({ searchParams }) {
                     </details>
                   )}
                   <div className="section-cta">
-                    <a className="button button-secondary" href={safeHref(srv.cta_url, '/contact#project-form')} {...linkProps(srv.cta_new_tab)}>
+                    <OutlineBox as="a" variant="pill" interactive className="button button-secondary" href={safeHref(srv.cta_url, '/contact#project-form')} {...linkProps(srv.cta_new_tab)}>
                       {srv.cta_label}
-                    </a>
+                    </OutlineBox>
                   </div>
-                </article>
+                </OutlineBox>
               ))}
             </div>
-          </div>
+          </OutlineBox>
         </section>
 
         {/* 8. EXPERIENCE (RIGHT) */}
         <section className="section-canyon section-odd section-shell experience" id="experience" aria-labelledby="experience-title">
-          <div className="section-frame glass-panel">
+          <OutlineBox variant="panel" className="section-frame glass-panel">
             <p className="eyebrow reveal">08 · Career Journey</p>
             <h2 id="experience-title" className="beat-title reveal">Experience.</h2>
             <div className="beat-body">
@@ -513,34 +524,34 @@ export default async function HomePage({ searchParams }) {
 
             <div className="experience-timeline" role="list" aria-label="Professional experience timeline">
               {experience.roles.map((exp) => (
-                <article key={exp.id} className="experience-item reveal" role="listitem">
+                <OutlineBox as="article" variant="card" key={exp.id} className="experience-item reveal" role="listitem">
                   <div className="experience-date">{exp.start_date} — {exp.end_date}</div>
                   <span className="experience-company">{exp.company}{exp.location ? ` · ${exp.location}` : ''}</span>
                   <h3>{exp.role}</h3>
                   <p>{exp.summary}</p>
-                </article>
+                </OutlineBox>
               ))}
 
               {experience.freelance.map((fp) => (
-                <article key={fp.id} className="experience-item reveal" role="listitem">
+                <OutlineBox as="article" variant="card" interactive={Boolean(fp.url)} key={fp.id} className="experience-item reveal" role="listitem">
                   <div className="experience-date">Independent Work</div>
                   <span className="experience-company">Product &amp; AI Engineering</span>
                   <h3>{fp.title}</h3>
                   <p>{fp.description}</p>
                   {fp.url && (
-                    <a className="home-project-link" href={safeHref(fp.url, '#')} {...linkProps(fp.url_new_tab)}>
+                    <OutlineBox as="a" variant="pill" interactive className="home-project-link" href={safeHref(fp.url, '#')} {...linkProps(fp.url_new_tab)}>
                       Explore ↗
-                    </a>
+                    </OutlineBox>
                   )}
-                </article>
+                </OutlineBox>
               ))}
             </div>
-          </div>
+          </OutlineBox>
         </section>
 
         {/* 9. STACK (LEFT) */}
         <section className="section-canyon section-even section-shell skills" id="skills" aria-labelledby="skills-title">
-          <div className="section-frame glass-panel">
+          <OutlineBox variant="panel" className="section-frame glass-panel">
             <p className="eyebrow reveal">09 · Technical Toolkit</p>
             <h2 id="skills-title" className="beat-title reveal">Stack.</h2>
             <div className="beat-body">
@@ -549,34 +560,34 @@ export default async function HomePage({ searchParams }) {
 
             <div className="tech-stack-grid">
               {stack.map((grp) => (
-                <article key={grp.id} className="tech-group reveal">
+                <OutlineBox as="article" variant="card" noGlow key={grp.id} className="tech-group reveal">
                   <h3>{grp.group_name}</h3>
                   <div className="tech-pills" aria-label={grp.group_name}>
                     {(grp.items || []).map((entry, idx) =>
                       entry.url ? (
-                        <a key={`${entry.name}-${idx}`} href={safeHref(entry.url, '#')} target="_blank" rel="noopener noreferrer">
+                        <OutlineBox as="a" variant="pill" interactive noGlow key={`${entry.name}-${idx}`} href={safeHref(entry.url, '#')} target="_blank" rel="noopener noreferrer">
                           {entry.name}
-                        </a>
+                        </OutlineBox>
                       ) : (
-                        <span key={`${entry.name}-${idx}`}>{entry.name}</span>
+                        <OutlineBox as="span" variant="pill" noGlow key={`${entry.name}-${idx}`}>{entry.name}</OutlineBox>
                       )
                     )}
                   </div>
-                </article>
+                </OutlineBox>
               ))}
             </div>
-          </div>
+          </OutlineBox>
         </section>
 
         {/* 10. CREDENTIALS (RIGHT) */}
         <section className="section-canyon section-odd section-shell credentials" id="credentials" aria-labelledby="credentials-title">
-          <div className="section-frame glass-panel">
+          <OutlineBox variant="panel" className="section-frame glass-panel">
             <p className="eyebrow reveal">10 · Qualifications</p>
             <h2 id="credentials-title" className="beat-title reveal">Credentials.</h2>
 
             <div className="credential-list">
               {credentials.certifications.map((cert) => (
-                <article key={cert.id} className="credential-card reveal">
+                <OutlineBox as="article" variant="card" interactive={Boolean(cert.credential_url)} key={cert.id} className="credential-card reveal">
                   <span className="credential-type">{cert.type_label}</span>
                   <h3>{cert.title}</h3>
                   {(cert.issuer || cert.date_label) && (
@@ -584,22 +595,22 @@ export default async function HomePage({ searchParams }) {
                   )}
                   <p>{cert.description}</p>
                   {cert.credential_url && (
-                    <a className="home-project-link" href={safeHref(cert.credential_url, '#')} {...linkProps(cert.credential_new_tab)}>
+                    <OutlineBox as="a" variant="pill" interactive className="home-project-link" href={safeHref(cert.credential_url, '#')} {...linkProps(cert.credential_new_tab)}>
                       View credential ↗
-                    </a>
+                    </OutlineBox>
                   )}
-                </article>
+                </OutlineBox>
               ))}
 
               {credentials.education.map((edu) => (
-                <article key={edu.id} className="credential-card reveal">
+                <OutlineBox as="article" variant="card" key={edu.id} className="credential-card reveal">
                   <span className="credential-type">Education</span>
                   <h3>{edu.degree}</h3>
                   <p>{edu.institution}{edu.location ? ` · ${edu.location}` : ''}</p>
-                </article>
+                </OutlineBox>
               ))}
             </div>
-          </div>
+          </OutlineBox>
         </section>
 
         {/* 11. CONTACT FINALE (CENTERED) */}
@@ -616,17 +627,30 @@ export default async function HomePage({ searchParams }) {
                 {contact.section.cta_label}
               </a>
               <div className="social-row" aria-label="Direct contact options">
-                <a className="social-button" href={`mailto:${contact.section.email}`}>Email</a>
-                <a className="social-button" href={safeHref(contact.section.whatsapp_url, 'https://wa.me/923362607836')} {...linkProps(contact.section.whatsapp_new_tab)}>
+                <OutlineBox as="a" variant="pill" interactive className="social-button" href={`mailto:${contact.section.email}`}>
+                  Email
+                </OutlineBox>
+                <OutlineBox as="a" variant="pill" interactive className="social-button" href={safeHref(contact.section.whatsapp_url, 'https://wa.me/923362607836')} {...linkProps(contact.section.whatsapp_new_tab)}>
                   {contact.section.whatsapp_label}
-                </a>
+                </OutlineBox>
                 {contact.socials.map((soc) => (
-                  <a key={soc.id} className="social-button" href={safeHref(soc.url, '#')} {...linkProps(soc.open_in_new_tab)}>
+                  <OutlineBox as="a" variant="pill" interactive key={soc.id} className="social-button" href={safeHref(soc.url, '#')} {...linkProps(soc.open_in_new_tab)}>
                     {soc.label}
-                  </a>
+                  </OutlineBox>
                 ))}
               </div>
             </div>
+
+            {Array.isArray(contact.faqs) && contact.faqs.length > 0 && (
+              <div className="faq-list" aria-label="Frequently asked questions">
+                {contact.faqs.map((faq) => (
+                  <OutlineBox as="details" variant="card" interactive key={faq.id} className="faq-item reveal">
+                    <summary>{faq.question}</summary>
+                    <p>{faq.answer}</p>
+                  </OutlineBox>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </main>
