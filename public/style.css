@@ -723,6 +723,26 @@ main,
   background: var(--text-body);
 }
 
+.button-secondary:not(.outline),
+.button-ghost:not(.outline),
+.home-project-link:not(.outline),
+.project-detail-button:not(.outline),
+.social-button:not(.outline),
+.social-icon-button:not(.outline),
+.project-link:not(.outline),
+.v4-project-source:not(.outline),
+.next-demo-link:not(.outline) {
+  border: 1px solid var(--hairline);
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.button-secondary:not(.outline):hover,
+.button-ghost:not(.outline):hover {
+  border-color: var(--text);
+  background: var(--surface-subtle-hover);
+}
+
 .button-secondary:hover,
 .button-ghost:hover,
 .home-project-link:hover,
@@ -1913,6 +1933,18 @@ main,
   border: 1px solid var(--hairline-soft);
   background: var(--bg);
   color: var(--text);
+}
+
+.admin-field input:-webkit-autofill,
+.admin-field input:-webkit-autofill:hover,
+.admin-field input:-webkit-autofill:focus,
+.contact-form input:-webkit-autofill,
+.contact-form input:-webkit-autofill:hover,
+.contact-form input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 .admin-search-input {

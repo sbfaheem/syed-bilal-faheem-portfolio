@@ -47,7 +47,7 @@ export default function LoginForm() {
     try {
       const payload =
         mode === 'password'
-          ? { mode: 'password', email: email.trim(), password }
+          ? { mode: 'password', identifier: email.trim(), password }
           : { mode: 'magic', email: email.trim(), redirectTo: `${window.location.origin}/admin/login` };
 
       const res = await fetch('/api/admin/auth/login', {
@@ -76,14 +76,14 @@ export default function LoginForm() {
       <section className="admin-login-card" aria-labelledby="admin-login-title">
         <p className="eyebrow">Restricted Workspace</p>
         <h1 id="admin-login-title" className="beat-title">Admin.</h1>
-        <p>Sign in with an allowlisted administrator account via Supabase Auth.</p>
+        <p>Sign in with your Admin username &amp; password or an allowlisted email via Supabase Auth.</p>
 
         <div className="admin-mode-tabs" role="tablist" aria-label="Sign-in method">
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'password'}
-            className={`button ${mode === 'password' ? 'button-primary' : 'button-secondary'}`}
+            className={`button ${mode === 'password' ? 'button-primary' : 'button-secondary outline outline--pill outline--interactive'}`}
             onClick={() => { setMode('password'); setError(''); setNotice(''); }}
           >
             Password
@@ -92,7 +92,7 @@ export default function LoginForm() {
             type="button"
             role="tab"
             aria-selected={mode === 'magic'}
-            className={`button ${mode === 'magic' ? 'button-primary' : 'button-secondary'}`}
+            className={`button ${mode === 'magic' ? 'button-primary' : 'button-secondary outline outline--pill outline--interactive'}`}
             onClick={() => { setMode('magic'); setError(''); setNotice(''); }}
           >
             Magic Link
@@ -101,14 +101,14 @@ export default function LoginForm() {
 
         <form className="admin-form" onSubmit={handleSubmit}>
           <label className="admin-field">
-            <span>Admin Email</span>
+            <span>{mode === 'magic' ? 'Admin Email' : 'Username or Admin Email'}</span>
             <input
-              type="email"
+              type={mode === 'magic' ? 'email' : 'text'}
               required
-              autoComplete="email"
+              autoComplete={mode === 'magic' ? 'email' : 'username'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@domain.com"
+              placeholder={mode === 'magic' ? 'you@domain.com' : 'Admin or you@domain.com'}
             />
           </label>
 
